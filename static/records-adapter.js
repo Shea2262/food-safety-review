@@ -2,7 +2,7 @@
 (() => {
   const nativeFetch = window.fetch.bind(window);
   const root = new URL('../', document.currentScript.src);
-  const data = nativeFetch(new URL('records.json', root)).then(async response => {
+  const data = nativeFetch(new URL('records.json?v=receipt1', root)).then(async response => {
     if (!response.ok) throw new Error('研判资料不可用');
     const exported = await response.json();
     return exported.cases;
@@ -12,9 +12,30 @@
   function detail(entry) {
     if (!entry.detail) return Promise.resolve(entry);
     if (!details.has(entry.detail)) {
-      const request = nativeFetch(new URL('cases/' + encodeURIComponent(entry.detail), root)).then(response => {
+      const request = nativeFetch(new URL('cases/' + encodeURIComponent(entry.detail), root)).then(async response => {
         if (!response.ok) throw new Error('研判资料不可用');
-        return response.json();
+        const bytes=await response.arrayBuffer();
+        const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+          byte=>byte.toString(16).padStart(2,'0')).join('');
+        const bundle=JSON.parse(new TextDecoder().decode(bytes));
+        const task=entry.task.task_id;
+        const material='DEMO-MAT-'+task;
+        const objectKey='cases/'+entry.detail;
+        const report=bundle.workspace.report_content;
+        bundle.workspace.groups[5].records=[{
+          material_id:material,task_id:task,source_record_id:report.report_id,material_type:'研判报告及关联记录',
+          original_file_name:entry.detail,object_key:objectKey,object_uri:new URL(objectKey,root).href,
+          mime_type:'application/json',file_size_bytes:bytes.byteLength,server_sha256:entry.case_sha256,
+          archive_status:'演示站已归档',access_level:'公开'
+        }];
+        bundle.workspace.groups[6].records=[{
+          evidence_id:'DEMO-EVD-'+task,task_id:task,material_id:material,business_record_type:'综合研判报告',
+          business_record_id:report.report_id,data_digest_sha256:digest,chain_id:'DEMO（展示用）',
+          transaction_id:'DEMO-TX-'+task,evidence_status:'演示凭证 · 未上链',
+          verification_result:digest===entry.case_sha256?'文件摘要一致':'文件摘要不一致',
+          verified_at:new Date().toISOString()
+        }];
+        return bundle;
       }).catch(error => { details.delete(entry.detail); throw error; });
       details.set(entry.detail, request);
     }

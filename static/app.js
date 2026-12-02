@@ -928,6 +928,7 @@ function workspaceRecordName(index,row,i,data){
   const material=index===5?row:data.groups[5].records.find(x=>x.material_id===row.material_id);
   if(material?.material_type==='quick_test_image')return '快检图片';
   if(material?.material_type==='kitchen_video')return '厨房视频';
+  if(material?.material_type==='研判报告及关联记录')return index===5?'演示归档 · 研判报告及关联记录':'演示凭证 · 文件摘要校验';
   if(material?.material_type==='risk_report'){
    return '研判报告';
   }
