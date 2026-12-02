@@ -347,7 +347,7 @@ async function showTask(taskId, focusVideo = false) {
     $("#modal-body").innerHTML = `<div class="detail-grid">
       <div><small>检查主体</small><strong>${escapeHtml(item.target_name)}</strong></div><div><small>检查事项</small><strong>${escapeHtml(item.inspection_matter)}</strong></div><div><small>关注程度</small><strong>${assessmentRisk(item.risk_level,item.attention_level)}</strong></div>
       <div><small>检查日期</small><strong>${escapeHtml(item.inspection_date)}</strong></div><div><small>检查地址</small><strong>${escapeHtml(item.inspection_address)}</strong></div><div><small>视频状态</small><strong id="task-video-health">${item.platform_status === "ready" ? "平台已接入" : "待接入平台"}</strong></div>
-    </div><div class="modal-section"><h3>任务数据</h3><div class="detail-grid task-data-grid"><div><small>快检记录</small><strong>${item.quick_test_count} 条</strong></div><div><small>图片材料</small><strong>${item.archive_material_count} 份</strong></div><div><small>关联视频</small><strong>${item.linked_video_count || 0} 段</strong></div></div></div><div class="modal-section"><h3>厨房监控视频</h3>${item.source_video_available ? `<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata" aria-label="厨房监控视频"></video><svg id="tracking-overlay" aria-hidden="true"></svg></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 显示人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions" aria-label="当前片段标注"></div><p id="task-video-status" role="status">正在加载视频…</p>` : `<p class="data-note">该任务视频尚未完成平台接入。</p>`}</div>${item.source_video_available ? "" : `<div class="modal-section"><h3>片段描述</h3>${events}</div>`}<div class="download-row"><button class="secondary-button" data-workspace-task="${escapeHtml(taskId)}">任务资料</button><button class="secondary-button" data-quick-task="${escapeHtml(taskId)}"><i class="iconfont icon-fujian"></i> 查看快检记录</button>${item.materials_ready ? `<button class="primary-button" data-run-task="${escapeHtml(taskId)}"><i class="iconfont icon-shenhe"></i> 发起研判</button>` : ""}</div>`;
+    </div><div class="modal-section"><h3>任务数据</h3><div class="detail-grid task-data-grid"><div><small>快检记录</small><strong>${item.quick_test_count} 条</strong></div><div><small>图片材料</small><strong>${item.archive_material_count} 份</strong></div><div><small>关联视频</small><strong>${item.linked_video_count || 0} 段</strong></div></div></div><div class="modal-section"><h3>厨房监控视频</h3>${item.source_video_available ? `<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata" aria-label="厨房监控视频"></video><canvas id="tracking-overlay" aria-hidden="true"></canvas></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 显示人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions" aria-label="当前片段标注"></div><p id="task-video-status" role="status">正在加载视频…</p>` : `<p class="data-note">该任务视频尚未完成平台接入。</p>`}</div>${item.source_video_available ? "" : `<div class="modal-section"><h3>片段描述</h3>${events}</div>`}<div class="download-row"><button class="secondary-button" data-workspace-task="${escapeHtml(taskId)}">任务资料</button><button class="secondary-button" data-quick-task="${escapeHtml(taskId)}"><i class="iconfont icon-fujian"></i> 查看快检记录</button>${item.materials_ready ? `<button class="primary-button" data-run-task="${escapeHtml(taskId)}"><i class="iconfont icon-shenhe"></i> 发起研判</button>` : ""}</div>`;
     if (item.source_video_available) {
       loadTaskVideoList(taskId).catch(() => { const status = $("#task-video-status"); if(status){status.hidden=false;status.textContent="关联视频列表加载失败，请重新打开任务。";} });
       if (focusVideo) $("#task-video").scrollIntoView({block: "center"});
@@ -394,11 +394,14 @@ async function loadVideoAnnotations(taskId, endpoint) {
     data.persons.forEach((p,i) => { p.color=colors[i%colors.length]; p.tracking.sort((a,b)=>a.time-b.time); p.trackingTolerance=FoodTracking.tolerance(p.tracking); });
     let lastCaption = '';
     const stamp = n => `${String(Math.floor(n/60)).padStart(2,'0')}:${(n%60).toFixed(2).padStart(5,'0')}`;
-    function draw() {
-      const t = video.currentTime, width = video.videoWidth, height = video.videoHeight;
+    const ctx=overlay.getContext('2d');
+    function draw(frameTime) {
+      const t = Number.isFinite(frameTime)?frameTime:video.currentTime, width = video.videoWidth, height = video.videoHeight;
       if (!width || !height) return;
-      overlay.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      let boxes='', rows='', environmentRows='';
+      if (overlay.width!==width) overlay.width=width;
+      if (overlay.height!==height) overlay.height=height;
+      ctx.clearRect(0,0,width,height);
+      let rows='', environmentRows='';
       for (const c of currentEnvironmentCaptions(environment,t)) {
         const labels={'Floor & Wall Cleanliness':'地面与墙面','Work Surfaces & Shelves':'操作台与置物架','Cleaning/Sanitizing Tools':'清洁用具','Waste Disposal':'垃圾处理',floor_walls:'地面与墙面',work_surfaces_shelves:'操作台与置物架',cleaning_tools:'清洁用具',waste_disposal:'垃圾处理'};
         const observed=(c.observation_times||[]).filter(at=>Math.abs(t-at)<=1).sort((a,b)=>Math.abs(t-a)-Math.abs(t-b))[0];
@@ -411,7 +414,11 @@ async function loadVideoAnnotations(taskId, endpoint) {
         if(select.value==='all' && p.tracking.length && !frame)continue;
         if(toggle.checked && frame) {
           const [x1,y1,x2,y2]=frame.bbox;
-          boxes+=`<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" fill="none" stroke="${p.color}" stroke-width="2"/><rect x="${x1}" y="${Math.max(0,y1-17)}" width="48" height="17" fill="${p.color}"/><text x="${x1+3}" y="${Math.max(13,y1-4)}" fill="#101820" font-size="12">人物 ${escapeHtml(p.id)}</text>`;
+          ctx.strokeStyle=p.color;ctx.lineWidth=2;
+          ctx.strokeRect(x1,y1,x2-x1,y2-y1);
+          ctx.fillStyle=p.color;ctx.fillRect(x1,Math.max(0,y1-17),48,17);
+          ctx.fillStyle='#101820';ctx.font='12px sans-serif';
+          ctx.fillText('人物 '+p.id,x1+3,Math.max(13,y1-4));
         }
         const current=p.captions.filter(c=>t>=c.start && t<c.end);
         const active=current; 
@@ -419,16 +426,15 @@ async function loadVideoAnnotations(taskId, endpoint) {
         if(!active.length && select.value!=='all') rows+='<p class="data-note">当前时段无人物描述。</p>';
       }
       rows+=environmentRows;
-      overlay.innerHTML=boxes;
       const html=rows||'<p class="data-note"></p>';
       if(html!==lastCaption) { captions.innerHTML=html;lastCaption=html; }
     }
     for(const event of ['loadedmetadata','timeupdate','seeked','pause']) video.addEventListener(event,draw);
     select.addEventListener('change',draw);toggle.addEventListener('change',draw);
     let handle;
-    function nextFrame() {
+    function nextFrame(now,metadata) {
       if(!video.isConnected) return;
-      draw();
+      draw(metadata.mediaTime);
       if(video.requestVideoFrameCallback) handle=video.requestVideoFrameCallback(nextFrame);
     }
     if(video.requestVideoFrameCallback) handle=video.requestVideoFrameCallback(nextFrame);
@@ -860,7 +866,7 @@ async function loadTaskVideoList(taskId) {
   releaseTaskVideo();
   const previous=$('#task-video');
   const fresh=previous.cloneNode(false);previous.replaceWith(fresh);
-  $('#tracking-overlay').innerHTML='';
+  const layer=$('#tracking-overlay');layer.getContext('2d').clearRect(0,0,layer.width,layer.height);
   const oldSelect=$('#tracking-person'), newSelect=oldSelect.cloneNode(false);
   newSelect.innerHTML='<option value="all">全部人物</option>';newSelect.disabled=false;oldSelect.replaceWith(newSelect);
   const oldToggle=$('#show-tracking'), newToggle=oldToggle.cloneNode(false);newToggle.disabled=false;newToggle.checked=true;oldToggle.replaceWith(newToggle);
@@ -874,7 +880,7 @@ async function loadTaskVideoList(taskId) {
 }
 function showLibraryVideo(id, label) {
   if (window.routeWorkPage?.('video', id, -1, label)) return;
- openModal('视频证据','视频详情',`<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata"></video><svg id="tracking-overlay" aria-hidden="true"></svg></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 显示人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions"></div><p id="task-video-status">正在加载视频…</p>`);
+ openModal('视频证据','视频详情',`<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata"></video><canvas id="tracking-overlay" aria-hidden="true"></canvas></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 显示人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions"></div><p id="task-video-status">正在加载视频…</p>`);
  loadTaskVideo(id,`/api/v1/videos/${encodeURIComponent(id)}/content`);
  loadVideoAnnotations(id,`/api/v1/videos/${encodeURIComponent(id)}/annotations`);
 }
@@ -947,7 +953,7 @@ function workspaceOverview(data, videoOnly=false){
  const quick=data.quick_tests.map(q=>`<tr><td>${escapeHtml(q.test_item)}</td><td>${quickMeasurement(q)}</td><td>${escapeHtml(q.reference_value||'')}</td></tr>`).join('');
  return `<section class="task-overview-heading"><h3>${escapeHtml(common.inspection_target_name||data.task_id)}</h3><p>${escapeHtml(common.inspection_matter||'')} · ${escapeHtml(common.inspection_date||'')}</p></section>
  ${!videoOnly && report?`<section class="task-conclusion"><h3>${conclusionHeading(data)}</h3><p>${report?escapeHtml(report.model_review_conclusion||report.risk_summary):'尚无研判结果'}</p>${report?.recommended_action && report.recommended_action!=='无'?`<h3>处置建议</h3><p>${escapeHtml(report.recommended_action)}</p>`:''}</section>`:''}
- <div class="evidence-layout ${videoOnly?'video-only':''}"><section class="evidence-panel"><h3>视频证据</h3>${data.groups[2].records.length && data.workflow.materials_ready?`<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata" aria-label="厨房监控视频"></video><svg id="tracking-overlay" aria-hidden="true"></svg></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions"></div><p id="task-video-status" role="status">正在加载视频…</p>`:(data.groups[2].records.length?'<p>视频材料尚未就绪</p>':'<p>此任务无关联视频</p>')}</section>
+ <div class="evidence-layout ${videoOnly?'video-only':''}"><section class="evidence-panel"><h3>视频证据</h3>${data.groups[2].records.length && data.workflow.materials_ready?`<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata" aria-label="厨房监控视频"></video><canvas id="tracking-overlay" aria-hidden="true"></canvas></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions"></div><p id="task-video-status" role="status">正在加载视频…</p>`:(data.groups[2].records.length?'<p>视频材料尚未就绪</p>':'<p>此任务无关联视频</p>')}</section>
  <section class="evidence-panel" ${videoOnly?'hidden':''}><h3>快检结果</h3><div class="table-wrap"><table class="quick-overview"><thead><tr><th>项目</th><th>检测值</th><th>参考值</th></tr></thead><tbody>${quick}</tbody></table></div>${material?`<button class="text-button" data-material-url="/api/v1/quick-tests/${encodeURIComponent(material.quick_test_result_id || data.quick_tests.find(q => q.sample_id === material.sample_id)?.quick_test_result_id || data.quick_tests[0]?.quick_test_result_id || "")}/image" data-material-mime="${escapeHtml(material.mime_type)}">查看大图</button><div id="task-image-preview" class="task-image-preview" aria-live="polite">正在加载检测图片…</div>`:''}</section></div>`;
 }
 let workspaceRefreshBusy=false;
