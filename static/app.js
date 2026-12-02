@@ -234,7 +234,10 @@ async function loadTasks() {
       <td><span class="task-id">${escapeHtml(item.task_id)}</span></td>
       <td><strong>${escapeHtml(item.target_name)}</strong><small>${escapeHtml(item.inspection_matter)}</small></td>
       <td class="task-date">${escapeHtml(item.inspection_date)}</td>
-      <td>${item.workflow_status !== 'completed' ? '<span class="empty-value">—</span>' : item.abnormal_quick_count?'<span class="tag red-tag">不合格</span>':'<span class="tag green-tag">合格</span>'}</td>
+      <td>${item.quick_tests.map(test => {
+        const unit = ['定性','未明确单位'].includes(test.unit) ? '' : test.unit;
+        return escapeHtml([test.measured_value, unit].filter(value => value != null && value !== '').join(' '));
+      }).join('<br>')}</td>
       <td>${workflowPill(item.workflow_status)}</td>
       <td>${assessmentRisk(item.risk_level,item.attention_level)}</td>
       <td><div class="action-buttons"><button class="action-link" data-detail-task="${escapeHtml(item.task_id)}"><i class="iconfont icon-xiangqing"></i> 详情</button>${taskAction(item)}</div></td>

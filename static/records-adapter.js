@@ -52,7 +52,7 @@
   }
   function displayTask(entry, job) {
     const complete = job?.status === 'completed';
-    return {...entry.task,workflow_status:job?.status ?? 'pending',latest_job_id:job?.job_id ?? null,
+    return {...entry.task,quick_tests:entry.quick_tests,workflow_status:job?.status ?? 'pending',latest_job_id:job?.job_id ?? null,
       risk_level:complete ? entry.task.risk_level : null,attention_level:complete ? entry.task.attention_level : null};
   }
   function jobCounts(jobs) {
@@ -64,7 +64,7 @@
       && queryMatches(t.test_items.join(' '),q.get('test_item'))
       && (!q.get('risk_level') || [t.risk_level,t.attention_level].includes(q.get('risk_level')))
       && (!q.get('workflow_status') || t.workflow_status===q.get('workflow_status'))
-      && (!q.get('conclusion') || (t.workflow_status==='completed' && q.get('conclusion')===(t.abnormal_quick_count?'不合格':'合格')))
+      && (!q.get('conclusion') || q.get('conclusion')===(t.abnormal_quick_count?'不合格':'合格'))
       && (!q.get('date_from') || t.inspection_date>=q.get('date_from'))
       && (!q.get('date_to') || t.inspection_date<=q.get('date_to'));
   }

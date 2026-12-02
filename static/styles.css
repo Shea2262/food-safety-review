@@ -402,7 +402,7 @@ th { white-space: nowrap; }
 #view-tasks th:nth-child(1) { width: 148px; }
 #view-tasks th:nth-child(2) { width: auto; }
 #view-tasks th:nth-child(3) { width: 112px; }
-#view-tasks th:nth-child(4) { width: 88px; min-width: 0; }
+#view-tasks th:nth-child(4) { width: 122px; min-width: 0; }
 #view-tasks th:nth-child(5) { width: 102px; }
 #view-tasks th:nth-child(6) { width: 132px; min-width: 0; }
 #view-tasks th:nth-child(7) { width: 198px; }

@@ -8,8 +8,8 @@
 <title>食品安全风险智能研判系统</title>
 <link href="./static/assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="./static/assets/iconfont.css" rel="stylesheet"/>
-<link href="./static/styles.css?v=20261202-task-layout" rel="stylesheet"/>
-<link href="./static/visual-spec.css?v=20261202-task-layout" rel="stylesheet"/>
+<link href="./static/styles.css?v=20261202-quick-values" rel="stylesheet"/>
+<link href="./static/visual-spec.css?v=20261202-quick-values" rel="stylesheet"/>
 <script src="./static/tracking.js?v=20261009-ui19" defer></script>
 <script src="./static/workbench.js?v=20261026c-graded-attention" defer></script>
 </head>
@@ -82,7 +82,7 @@
 <input type="hidden" id="task-storage" value="hnau"></article>
 <article class="panel table-panel">
 <div class="panel-header"><div><h2>任务列表</h2><p id="task-result-text">正在加载任务...</p></div></div>
-<div class="table-wrap"><table><thead><tr><th>任务编号</th><th>检查主体</th><th>检查日期</th><th>快检结论</th><th>研判状态</th><th>关注程度</th><th>操作</th></tr></thead><tbody id="tasks-body"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>任务编号</th><th>检查主体</th><th>检查日期</th><th>快检检测值</th><th>研判状态</th><th>关注程度</th><th>操作</th></tr></thead><tbody id="tasks-body"></tbody></table></div>
 <div class="pagination"><button id="task-prev">上一页</button><span id="task-page">第 1 页</span><button id="task-next">下一页</button><label class="page-size-label">每页<select id="task-size" aria-label="每页条数"><option value="12" selected>12 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="task-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="task-go" class="page-go">跳转</button></div>
 </article>
 </section>
@@ -138,7 +138,7 @@
 </section>
 </div>
 <div aria-live="polite" class="toast-stack" id="toast-stack"></div>
-<script defer src="./static/records-adapter.js?v=20261202-result-visibility"></script>
-<script defer="" src="./static/app.js?v=20261202-result-visibility"></script>
+<script defer src="./static/records-adapter.js?v=20261202-quick-values"></script>
+<script defer="" src="./static/app.js?v=20261202-quick-values"></script>
 </body>
 </html>
