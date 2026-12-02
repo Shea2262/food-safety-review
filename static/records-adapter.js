@@ -127,7 +127,8 @@
     const [group,id,operation,file]=route;
     const active=playbacks();
     const taskViews=records.map(record=>({record,job:displayJob(record,active)}));
-    const jobs=taskViews.map(view=>view.job).filter(Boolean);
+    const jobs=taskViews.map(view=>view.job).filter(Boolean)
+      .sort((a,b)=>b.submitted_at.localeCompare(a.submitted_at)||a.job_id.localeCompare(b.job_id));
     const tasks=taskViews.map(({record,job})=>displayTask(record,job));
     const entry=records.find(r=>[r.task.task_id,r.job.job_id,r.video.id].includes(id));
     const job=entry&&displayJob(entry,active);
@@ -137,10 +138,13 @@
         if (job?.status==='running') return json(job,202);
         const started=Date.now();
         await detail(entry);
-        active[entry.job.job_id]=started;
-        sessionStorage.setItem(key,JSON.stringify(active));
+        const latest=playbacks();
+        const pending=displayJob(entry,latest);
+        if (pending?.status==='running') return json(pending,202);
+        latest[entry.job.job_id]=started;
+        sessionStorage.setItem(key,JSON.stringify(latest));
         scheduleCompletion();
-        return json(displayJob(entry,active),202);
+        return json(displayJob(entry,latest),202);
       }
       return json(null,405,'此入口提供研判记录查看');
     }
