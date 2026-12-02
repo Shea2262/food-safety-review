@@ -936,13 +936,9 @@ function workspaceRecordName(index,row,i,data){
  return workspaceTitles[index]+(data.groups[index].records.length>1?' '+(i+1):'');
 }
 function quickMeasurement(item) {
- if(typeof item.measured_value==='number' && Number.isFinite(item.detection_limit) && item.measured_value<item.detection_limit){
-  return '<span title="原表检测值 '+escapeHtml(item.measured_value)+'，检测限 '+escapeHtml(item.detection_limit)+'">低于检测限</span>';
- }
- const value=escapeHtml(item.measured_value ?? '未提供');
+ const value=escapeHtml(item.measured_value ?? '—');
  const unit=String(item.unit || '').trim();
- if(!unit || ['未明确单位','未知','未提供'].includes(unit)) return `${value}<small>原记录未提供单位</small>`;
- if(unit==='定性') return `${value}<small>定性结果</small>`;
+ if(!unit || ['未明确单位','未知','未提供','定性'].includes(unit)) return value;
  return `${value} ${escapeHtml(unit)}`;
 }
 function conclusionHeading(data) {
