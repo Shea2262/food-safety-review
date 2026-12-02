@@ -198,8 +198,8 @@
       const visible=jobs.filter(j=>queryMatches(j.subject,q.get('subject')) &&
         (!q.get('status')||j.status===q.get('status')) &&
         (!q.get('risk_level')||[j.risk_level,j.attention_level].includes(q.get('risk_level'))) &&
-        (!q.get('date_from')||j.submitted_at.slice(0,10)>=q.get('date_from')) &&
-        (!q.get('date_to')||j.submitted_at.slice(0,10)<=q.get('date_to')));
+        (!q.get('date_from')||fmtDate(j.submitted_at).slice(0,10)>=q.get('date_from')) &&
+        (!q.get('date_to')||fmtDate(j.submitted_at).slice(0,10)<=q.get('date_to')));
       return json({...page(visible,q),counts:jobCounts(jobs)});
     }
     if (group==='health') {

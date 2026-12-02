@@ -144,9 +144,18 @@ function statusPill(status) {
   return `<span class="status-pill"><i class="status-dot ${kind}"></i>${label}</span>`;
 }
 
+const beijingClock = new Intl.DateTimeFormat('sv-SE', {
+  timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit',
+  hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'
+});
 function fmtDate(value) {
   if (!value) return "--";
-  return String(value).replace("T", " ").slice(0, 19);
+  const text=String(value);
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(text)) {
+    const instant=new Date(text);
+    if (Number.isFinite(instant.getTime())) return beijingClock.format(instant);
+  }
+  return text.replace("T", " ").slice(0, 19);
 }
 
 let healthBusy = false;
