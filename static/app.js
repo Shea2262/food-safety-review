@@ -325,8 +325,8 @@ function renderJobRows(body, jobs, compact = false) {
   </tr>` : `<tr>
     <td>${escapeHtml(job.subject||"未提供主体")}<small>${escapeHtml(job.task_id)}</small></td>
     <td>${escapeHtml(job.attention_level||job.risk_level||"—")}</td><td>${statusPill(job.status)}</td>
-    <td><span class="evidence-hash" title="${escapeHtml(job.evidence_hash || '')}">${job.evidence_hash ? escapeHtml(job.evidence_hash.slice(0, 12)) + '…' : '—'}</span></td>
-    <td>${fmtDate(job.submitted_at)}<small>${job.completed_at ? `结束 ${fmtDate(job.completed_at)}` : ""}</small></td>
+    <td><span class="evidence-hash" title="${escapeHtml(job.evidence_hash || '')}">${escapeHtml(job.evidence_hash || '—')}</span></td>
+    <td>${fmtDate(job.submitted_at)}</td>
     <td><button class="action-link" data-job="${escapeHtml(job.job_id)}">${job.status === "completed" ? "查看报告" : job.status === "failed" ? "查看原因" : "查看进度"}</button></td>
   </tr>`).join("");
 }

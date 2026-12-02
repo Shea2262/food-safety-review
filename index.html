@@ -9,7 +9,7 @@
 <link href="./static/assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="./static/assets/iconfont.css" rel="stylesheet"/>
 <link href="./static/styles.css?v=trackframe" rel="stylesheet"/>
-<link href="./static/visual-spec.css?v=20261202-quality2" rel="stylesheet"/>
+<link href="./static/visual-spec.css?v=report-layout" rel="stylesheet"/>
 <script src="./static/tracking.js?v=20261009-ui19" defer></script>
 <script src="./static/workbench.js?v=20261202-quality2" defer></script>
 </head>
@@ -97,7 +97,7 @@
 </div></article>
 <article class="panel table-panel">
 <div class="panel-header"><div><h2>报告列表</h2><p id="report-total"></p></div><button class="secondary-button" id="refresh-jobs"><i class="iconfont icon-zhongzhi"></i> 刷新</button></div>
-<div class="table-wrap"><table><thead><tr><th>检查主体 / 任务</th><th>关注程度</th><th>状态</th><th>存证摘要</th><th>提交 / 完成时间</th><th>操作</th></tr></thead><tbody id="jobs-body"></tbody></table></div><div class="pagination"><button id="report-prev">上一页</button><span id="report-page"></span><button id="report-next">下一页</button><label class="page-size-label">每页<select id="report-size" aria-label="每页条数"><option value="12" selected>12 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="report-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="report-go" class="page-go">跳转</button></div>
+<div class="table-wrap"><table class="report-list"><thead><tr><th>检查主体 / 任务</th><th>关注程度</th><th>状态</th><th>存证摘要</th><th>提交时间</th><th>操作</th></tr></thead><tbody id="jobs-body"></tbody></table></div><div class="pagination"><button id="report-prev">上一页</button><span id="report-page"></span><button id="report-next">下一页</button><label class="page-size-label">每页<select id="report-size" aria-label="每页条数"><option value="12" selected>12 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="report-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="report-go" class="page-go">跳转</button></div>
 </article>
 </section>
 <section class="view" id="view-status">
@@ -139,6 +139,6 @@
 </div>
 <div aria-live="polite" class="toast-stack" id="toast-stack"></div>
 <script defer src="./static/records-adapter.js?v=filedigest"></script>
-<script defer="" src="./static/app.js?v=filedigest"></script>
+<script defer="" src="./static/app.js?v=report-layout"></script>
 </body>
 </html>

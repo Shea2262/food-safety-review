@@ -93,3 +93,13 @@ th,td,.action-link,.table-button{font-size:14px}th{height:50px}td{min-height:50p
 #task-list-tab{flex:none;align-self:stretch;min-width:108px;height:auto;min-height:36px;justify-content:center;padding:0 16px;border-radius:0;border-right:1px solid var(--border);font-size:14px;white-space:nowrap}
 #task-list-tab.active{font-weight:500}
 #task-list-tab:focus-visible{outline:2px solid var(--primary);outline-offset:-3px}
+
+#view-reports .report-list {table-layout:fixed;min-width:820px}
+#view-reports .report-list th:nth-child(1) {width:14%}
+#view-reports .report-list th:nth-child(2) {width:100px}
+#view-reports .report-list th:nth-child(3) {width:90px}
+#view-reports .report-list th:nth-child(4) {width:auto}
+#view-reports .report-list th:nth-child(5) {width:172px}
+#view-reports .report-list th:last-child {width:86px}
+#view-reports .report-list :is(td,th):last-child {position:static;box-shadow:none}
+#view-reports .report-list td:first-child,#view-reports .report-list .evidence-hash {white-space:normal;overflow-wrap:anywhere}
