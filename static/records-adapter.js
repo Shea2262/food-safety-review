@@ -202,8 +202,9 @@
       return json({...page(visible,q),counts:jobCounts(jobs)});
     }
     if (group==='health') {
-      return json({status:'ready',model:{status:'offline',message:'此入口提供已保存的研判记录'},
-        blockchain:{status:'offline',blockers:[]},jobs:jobCounts(jobs),timestamp:jobs.at(-1)?.completed_at});
+      const receiptsReady=records.length>0 && records.every(r=>/^[0-9a-f]{64}$/.test(r.case_sha256));
+      return json({status:records.length && receiptsReady?'ready':'degraded',record_count:records.length,
+        receipts_ready:receiptsReady,jobs:jobCounts(jobs),timestamp:new Date().toISOString()});
     }
     if (group==='platform' && id==='summary') return json({ready:0,syncing:0,pending:tasks.length,failed:0});
     if (group==='miniprogram' && id==='records' && !operation) return json({items:[],total:0});

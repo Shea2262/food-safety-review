@@ -168,14 +168,11 @@ async function loadHealth(force = false) {
     banner.hidden = ready;
     banner.className = `system-banner ${ready ? "ready" : "degraded"}`;
     banner.innerHTML = `<span class="banner-icon">!</span><strong>部分服务不可用</strong><button class="text-button" data-view-target="status">查看状态 →</button>`;
-    const modelOnline = data.model.status === "online";
-    $("#status-model-tag").className = `tag ${modelOnline ? "green-tag" : "red-tag"}`;
-    $("#status-model-tag").textContent = modelOnline ? (data.model.check==="inference"?"推理通过":"服务可达") : data.model.status === "degraded" ? "响应异常" : "不可用";
-    const chainOnline = data.blockchain.status === "online";
-    $("#status-chain-tag").className = `tag ${chainOnline ? "green-tag" : "red-tag"}`;
-    $("#status-chain-tag").textContent = chainOnline ? "已连接" : "不可用";
+    $("#status-model-tag").className = "tag "+(data.record_count?"green-tag":"red-tag");
+    $("#status-model-tag").textContent = `已载入 ${data.record_count} 条`;
+    $("#status-chain-tag").className = "tag "+(data.receipts_ready?"green-tag":"red-tag");
+    $("#status-chain-tag").textContent = data.receipts_ready?"校验清单已就绪":"校验清单缺失";
     $("#status-job-desc").textContent = `排队 ${data.jobs.queued} · 运行 ${data.jobs.running} · 完成 ${data.jobs.completed} · 失败 ${data.jobs.failed}`;
-    if(force)state.lastInferenceCheck={timestamp:data.timestamp,model:data.model};
     renderServiceDiagnostics(data);
     return true;
   } catch (error) {
@@ -1138,12 +1135,7 @@ for(const prefix of ['task','quick','report','video']){
 }
 
 function renderServiceDiagnostics(data){
- const model=data.model,chain=data.blockchain,last=state.lastInferenceCheck;
- const rows=[['检查时间',fmtDate(data.timestamp)],['研判服务',model.check==='inference'?'真实推理检查':'模型服务可达性检查'],['响应时间',model.latency_ms!=null?model.latency_ms+' ms':'—'],['存证服务','平台认证、业务链、媒体服务和权限检查']];
- if(last)rows.splice(2,0,['最近推理检查',fmtDate(last.timestamp)+' · '+(last.model.response_valid?'通过':'未通过')]);
- const issues=[model.message,...(chain.blockers||[]),chain.message].filter(Boolean);
- $('#service-diagnostic-body').innerHTML=`<table class="field-table"><tbody>${rows.map(([label,value])=>`<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join('')}</tbody></table>${issues.length?`<div class="service-issues">${issues.map(issue=>`<p>${escapeHtml(issue)}</p>`).join('')}</div>`:''}`;
- if(issues.length)$('#service-diagnostics').open=true;
+ $('#service-diagnostic-body').textContent=`检查时间 ${fmtDate(data.timestamp)}，共载入 ${data.record_count} 条研判记录。归档文件在打开任务时校验。`;
 }
 async function loadStatusTasks(silent=false){
  if(!$('#status-tasks-body'))return;
