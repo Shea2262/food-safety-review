@@ -364,15 +364,39 @@ async function showTask(taskId, focusVideo = false) {
   } catch (error) { $("#modal-body").innerHTML = stateView("error", "任务详情加载失败", error.message); }
 }
 
+function clipCaptionBody(caption, times, duration) {
+  let text=caption.text_zh || caption.text || '';
+  const declared=[];
+  const uncertainClock=/\d{1,2}:\d{2}(?::\d{2})?\s*(?:[–—-]|至)/;
+  const inlineTime=/\d+(?:\.\d+)?\s*(?:秒|seconds?\b|s\b)/gi;
+  text=text.replace(/[(（]([^()（）]*)[)）]/g,(part,body)=>{
+    if (!/时间戳|timestamps?/i.test(body) && !Array.from(body.matchAll(inlineTime)).length) return part;
+    if (!/^(?:(?:时间戳|timestamps?)[：:\s]*(?:约为\s*)?)?[\d\s.,，、;；:秒s–—-至和及]+$/i.test(body.replace(/seconds?/gi,'s'))) return part;
+    if (!uncertainClock.test(body)) declared.push(...Array.from(body.matchAll(/\d+(?:\.\d+)?/g),m=>Number(m[0])));
+    return '';
+  });
+  const remaining=Array.from(text.matchAll(inlineTime),m=>parseFloat(m[0]));
+  if (uncertainClock.test(text) && /时间戳|timestamp/i.test(text)) return null;
+  if (remaining.some(t=>t>=duration || (times?.length && !times.some(at=>Math.abs(at-t)<=.11)))) return null;
+  if (declared.length && times?.length) {
+    times=times.filter(t=>declared.some(at=>Math.abs(t-at)<=.11));
+    if (!times.length) return null;
+  }
+  if (declared.length && !times?.length && declared.some(t=>t<caption.start || t>=caption.end)) return null;
+  if (/^None of the observed video frames/i.test(caption.text || '')) {
+    text=text.replace(/^未观察到的视频帧/,'所观察到的视频帧');
+  }
+  return {text, times};
+}
+
 function displayEnvironmentCaptions(annotation) {
   const duration=Number(annotation.duration);
   const inClip=time=>Number.isFinite(time) && time>=0 && (!Number.isFinite(duration) || time<duration);
   const captions=(annotation.environment_captions || []).flatMap(caption=>{
-    // Embedded frame lists belong to the source recording. Only use clip-local evidence.
-    if (/timestamps?\s*[:：]\s*\d|时间戳\s*[:：]\s*\d/i.test([caption.text,caption.text_zh].join(' '))) return [];
-    if (!caption.observation_times?.length) return [caption];
-    const observation_times=caption.observation_times.filter(inClip);
-    return observation_times.length ? [{...caption,observation_times}] : [];
+    const times=caption.observation_times?.filter(inClip);
+    if (caption.observation_times?.length && !times.length) return [];
+    const display=clipCaptionBody(caption,times,duration);
+    return display ? [{...caption,text_zh:display.text,observation_times:display.times}] : [];
   });
   const captured = (annotation.environment_observations || []).flatMap(observation => {
     const times = [...new Set((observation.evidence_times || [observation.time])
@@ -438,7 +462,10 @@ async function loadVideoAnnotations(taskId, endpoint) {
           ctx.fillStyle='#101820';ctx.font='12px sans-serif';
           ctx.fillText('人物 '+p.id,x1+3,Math.max(13,y1-4));
         }
-        const current=p.captions.filter(c=>t>=c.start && t<c.end);
+        const current=p.captions.filter(c=>t>=c.start && t<c.end).flatMap(c=>{
+          const display=clipCaptionBody(c,null,Number(data.duration));
+          return display ? [{...c,text_zh:display.text}] : [];
+        });
         const active=current; 
         for(const c of active) rows+=`<div class="live-caption"><span class="person-label" style="border-left-color:${p.color}">人物 ${escapeHtml(p.id)}</span><span class="caption-time">${stamp(c.start)}–${stamp(c.end)}</span><p>${escapeHtml(c.text_zh || c.text)}</p></div>`;
         if(!active.length && select.value!=='all') rows+='<p class="data-note">当前时段无人物描述。</p>';
