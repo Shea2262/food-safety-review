@@ -86,8 +86,9 @@
     if (!start) return null;
     const phases = visiblePhases(stage_events);
     const index = Math.floor((Date.now()-start)/phaseMs);
-    if (index >= phases.length) return job;
-    return {...job,status:'running',stage:phaseLabels[phases[Math.max(0,index)]],completed_at:null,
+    const submitted_at=new Date(start).toISOString();
+    if (index >= phases.length) return {...job,submitted_at,completed_at:new Date(start+phases.length*phaseMs).toISOString()};
+    return {...job,submitted_at,status:'running',stage:phaseLabels[phases[Math.max(0,index)]],completed_at:null,
       risk_level:null,attention_level:null,evidence_hash:null};
   }
   function displayTask(entry, job) {
