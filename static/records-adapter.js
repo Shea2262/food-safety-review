@@ -2,17 +2,18 @@
 (() => {
   const nativeFetch = window.fetch.bind(window);
   const root = new URL('../', document.currentScript.src);
-  const data = nativeFetch(new URL('records.json?v=receipt1', root)).then(async response => {
+  const data = nativeFetch(new URL('records.json?v=quality2', root)).then(async response => {
     if (!response.ok) throw new Error('研判资料不可用');
     const exported = await response.json();
     return exported.cases;
   });
   const key = 'food-record-playback-v2';
+  const phaseMs = 4500;
   const details = new Map();
   function detail(entry) {
     if (!entry.detail) return Promise.resolve(entry);
     if (!details.has(entry.detail)) {
-      const request = nativeFetch(new URL('cases/' + encodeURIComponent(entry.detail), root)).then(async response => {
+      const request = nativeFetch(new URL('cases/' + encodeURIComponent(entry.detail)+'?v='+entry.case_sha256, root)).then(async response => {
         if (!response.ok) throw new Error('研判资料不可用');
         const bytes=await response.arrayBuffer();
         const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
@@ -60,13 +61,31 @@
   function playbacks() {
     try { return JSON.parse(sessionStorage.getItem(key) || '{}'); } catch { return {}; }
   }
+  function visiblePhases(events) {
+    return [...new Set(events.map(event=>event.stage))].filter(stage=>Object.hasOwn(phaseLabels,stage));
+  }
+  let completionTimer;
+  async function scheduleCompletion() {
+    if (window !== window.top) return;
+    const records=await data;
+    clearTimeout(completionTimer);
+    const starts=playbacks();
+    const now=Date.now();
+    const ends=records.filter(r=>starts[r.job.job_id]).map(r=>starts[r.job.job_id]+visiblePhases(r.stage_events).length*phaseMs);
+    const next=Math.min(...ends.filter(end=>end>now));
+    if (Number.isFinite(next)) completionTimer=setTimeout(()=>{
+      window.dispatchEvent(new Event('food-review-completed'));
+      scheduleCompletion();
+    },next-now);
+  }
+  window.addEventListener('storage',event=>{if(event.key===key)scheduleCompletion();});
+  window.addEventListener('pageshow',scheduleCompletion);
   function displayJob(entry, states) {
     const {job, stage_events} = entry;
     const start = states[job.job_id];
     if (!start) return null;
-    const phases = [...new Set(stage_events.map(event => event.stage))]
-      .filter(stage => Object.hasOwn(phaseLabels,stage));
-    const index = Math.floor((Date.now()-start)/4500);
+    const phases = visiblePhases(stage_events);
+    const index = Math.floor((Date.now()-start)/phaseMs);
     if (index >= phases.length) return job;
     return {...job,status:'running',stage:phaseLabels[phases[Math.max(0,index)]],completed_at:null,
       risk_level:null,attention_level:null,evidence_hash:null};
@@ -116,6 +135,7 @@
         if (job?.status==='running') return json(job,202);
         active[entry.job.job_id]=Date.now();
         sessionStorage.setItem(key,JSON.stringify(active));
+        scheduleCompletion();
         return json(displayJob(entry,active),202);
       }
       return json(null,405,'此入口提供研判记录查看');
@@ -136,14 +156,14 @@
           groups:workspace.groups.map((group,index)=>index<4 ? group : {...group,records:[]})});
       }
       if (operation==='video-annotations') return json((await detail(entry)).annotations);
-      if (operation==='video') return nativeFetch(new URL('media/'+entry.video.id+'.mp4',root),options);
+      if (operation==='video') return nativeFetch(new URL('media/'+entry.video.id+'.mp4?v='+entry.case_sha256,root),options);
     }
     if (group==='videos') {
       if (!id) return json(page(records.map(r=>r.video).filter(v=>(!q.get('task_id')||v.task_id===q.get('task_id'))
         &&queryMatches([v.id,v.title,v.task_id].join(' '),q.get('keyword'))),q));
       if (!entry) return missing();
       if (operation==='annotations') return json((await detail(entry)).annotations);
-      if (operation==='content') return nativeFetch(new URL('media/'+entry.video.id+'.mp4',root),options);
+      if (operation==='content') return nativeFetch(new URL('media/'+entry.video.id+'.mp4?v='+entry.case_sha256,root),options);
     }
     if (group==='quick-tests') {
       const rows=records.flatMap(r=>r.quick_tests || r.workspace.quick_tests);

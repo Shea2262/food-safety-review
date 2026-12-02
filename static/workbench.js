@@ -105,7 +105,7 @@
   }
   function addView(view) {
     if(!names[view])return;
-    const refresh=view!=='tasks'||currentView!=='tasks'||listStale||state.taskTotal===undefined;
+    const refresh=active!==null||view!=='tasks'||currentView!=='tasks'||listStale||state.taskTotal===undefined;
     pauseCurrent();currentView=view;active=null;showView(view,refresh);listStale=false;renderTabs();
   }
   function open(type,id,index=-1,label,focusJob) {
@@ -143,6 +143,14 @@
     page.frame.contentWindow?.postMessage({type:'food-work-inactive'},origin);page.node.remove();pages.delete(key);
     if(active===key){const next=keys[index-1]||keys[index+1];if(next)activate(next);else addView('tasks');}else renderTabs();
   }
+  window.addEventListener('food-review-completed',()=>{
+    listStale=true;
+    if(active)return;
+    if(currentView==='tasks')loadTasks();
+    if(currentView==='reports')loadJobs();
+    if(currentView==='dashboard')loadDashboard();
+    if(currentView==='status')loadStatusTasks(true);
+  });
   window.workbench={open,openView:addView,activating:false};
   window.routeWorkPage=(type,id,index,label)=>{
     if(!['task','video-task','job','materials','video-review'].includes(type))return false;
