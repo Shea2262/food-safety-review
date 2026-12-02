@@ -528,7 +528,7 @@ async function runTask(taskId, actionButton = null) {
   setButtonBusy(actionButton, true);
   try {
     const job = await api(`/api/v1/tasks/${encodeURIComponent(taskId)}/jobs?storage_mode=${storage}`, { method: "POST" });
-    toast("已打开研判记录");
+    toast("已提交研判");
     if(new URLSearchParams(location.search).has("workspace"))parent.postMessage({type:"food-data-changed"},location.origin);
     else {loadDashboard();if(state.view==='tasks')loadTasks();if(state.view==='reports')loadJobs();}
     if(state.taskWorkspace && state.taskWorkspace.task_id===taskId){
@@ -1135,7 +1135,8 @@ for(const prefix of ['task','quick','report','video']){
 }
 
 function renderServiceDiagnostics(data){
- $('#service-diagnostic-body').textContent=`检查时间 ${fmtDate(data.timestamp)}`;
+ const rows=[['检查时间',fmtDate(data.timestamp)],['研判服务','—'],['响应时间','—'],['存证服务','—']];
+ $('#service-diagnostic-body').innerHTML=`<table class="field-table"><tbody>${rows.map(([label,value])=>`<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join('')}</tbody></table>`;
 }
 async function loadStatusTasks(silent=false){
  if(!$('#status-tasks-body'))return;
