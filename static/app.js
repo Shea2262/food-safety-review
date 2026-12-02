@@ -365,9 +365,18 @@ async function showTask(taskId, focusVideo = false) {
 }
 
 function displayEnvironmentCaptions(annotation) {
+  const duration=Number(annotation.duration);
+  const inClip=time=>Number.isFinite(time) && time>=0 && (!Number.isFinite(duration) || time<duration);
+  const captions=(annotation.environment_captions || []).flatMap(caption=>{
+    // Embedded frame lists belong to the source recording. Only use clip-local evidence.
+    if (/timestamps?\s*[:：]\s*\d|时间戳\s*[:：]\s*\d/i.test([caption.text,caption.text_zh].join(' '))) return [];
+    if (!caption.observation_times?.length) return [caption];
+    const observation_times=caption.observation_times.filter(inClip);
+    return observation_times.length ? [{...caption,observation_times}] : [];
+  });
   const captured = (annotation.environment_observations || []).flatMap(observation => {
     const times = [...new Set((observation.evidence_times || [observation.time])
-      .map(Number).filter(time => Number.isFinite(time) && time >= 0))].sort((a,b) => a-b);
+      .map(Number).filter(inClip))].sort((a,b) => a-b);
     if (!times.length) return [];
     return [{
       observation_times: times,
@@ -376,7 +385,7 @@ function displayEnvironmentCaptions(annotation) {
       evidence_id: observation.evidence_id,
     }];
   });
-  return [...(annotation.environment_captions || []), ...captured];
+  return [...captions, ...captured];
 }
 
 function currentEnvironmentCaptions(captions, time) {
