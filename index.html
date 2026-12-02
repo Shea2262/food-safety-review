@@ -8,8 +8,8 @@
 <title>食品安全风险智能研判系统</title>
 <link href="./static/assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="./static/assets/iconfont.css" rel="stylesheet"/>
-<link href="./static/styles.css?v=20261202-school-view" rel="stylesheet"/>
-<link href="./static/visual-spec.css?v=20261202-school-view" rel="stylesheet"/>
+<link href="./static/styles.css?v=20261202-measurements" rel="stylesheet"/>
+<link href="./static/visual-spec.css?v=20261202-measurements" rel="stylesheet"/>
 <script src="./static/tracking.js?v=20261009-ui19" defer></script>
 <script src="./static/workbench.js?v=20261026c-graded-attention" defer></script>
 </head>
@@ -66,11 +66,11 @@
 <section class="view" id="view-quick-tests">
 <div class="page-heading"><div><h1>快检记录</h1></div><button class="primary-button" data-view-target="tasks"><i class="iconfont icon-shenhe"></i> 查看研判任务</button></div>
 <article class="panel filter-panel">
-<div class="filter-row"><label>关键字<input id="quick-keyword" placeholder="案例编号、样品、检测项目、企业"/></label><label>检测结论<select id="quick-result"><option value="">全部</option><option value="合格">合格</option><option value="不合格">不合格</option></select></label><label>上级任务<input id="quick-task-id" placeholder="例如 TASK-QT-000001"/></label><button class="primary-button" id="search-quick-tests"><i class="iconfont icon-sousuo"></i> 查询</button><button class="secondary-button" id="reset-quick-tests"><i class="iconfont icon-zhongzhi"></i> 重置</button></div>
+<div class="filter-row"><label>关键字<input id="quick-keyword" placeholder="案例编号、样品、检测项目、企业"/></label><label>上级任务<input id="quick-task-id" placeholder="例如 TASK-QT-000001"/></label><button class="primary-button" id="search-quick-tests"><i class="iconfont icon-sousuo"></i> 查询</button><button class="secondary-button" id="reset-quick-tests"><i class="iconfont icon-zhongzhi"></i> 重置</button></div>
 </article>
 <article class="panel table-panel">
 <div class="panel-header"><div><h2>检测记录</h2><p id="quick-result-text">正在加载案例...</p></div></div>
-<div class="table-wrap"><table><thead><tr><th>案例编号</th><th>检查主体 / 任务</th><th>样品 / 时间</th><th>检测项目</th><th>检测值 / 参考值</th><th>结论</th><th>图片留档</th><th>操作</th></tr></thead><tbody id="quick-tests-body"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>案例编号</th><th>检查主体 / 任务</th><th>样品 / 时间</th><th>检测项目</th><th>检测值</th><th>参考值</th><th>图片留档</th><th>操作</th></tr></thead><tbody id="quick-tests-body"></tbody></table></div>
 <div class="pagination"><button id="quick-prev">上一页</button><span id="quick-page">第 1 页</span><button id="quick-next">下一页</button><label class="page-size-label">每页<select id="quick-size" aria-label="每页条数"><option value="12">12 条</option><option value="20" selected>20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="quick-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="quick-go" class="page-go">跳转</button></div>
 </article>
 </section>
@@ -78,11 +78,11 @@
 <section class="view" id="view-tasks">
 <div class="page-heading"><div><h1>研判任务</h1></div><button class="secondary-button" data-view-target="quick-tests"><i class="iconfont icon-fujian"></i> 查看快检记录</button></div>
 <article class="panel filter-panel">
-<div class="filter-row task-primary-filters"><label>关键字<input id="task-keyword" placeholder="任务编号、检查事项"/></label><label>检查主体<input id="task-subject" placeholder="主体名称"/></label><label>研判状态<select id="task-status"><option value="">全部</option><option value="pending">待研判</option><option value="waiting_materials">数据待齐</option><option value="queued">排队中</option><option value="running">研判中</option><option value="completed">已完成</option><option value="failed">研判失败</option></select></label><div class="filter-actions"><button class="primary-button" id="search-tasks"><i class="iconfont icon-sousuo"></i> 查询</button><button class="secondary-button" id="reset-tasks"><i class="iconfont icon-zhongzhi"></i> 重置</button></div></div><details class="advanced-filters" id="task-advanced"><summary>更多筛选</summary><div class="filter-row"><label>检测项目<input id="task-item" placeholder="检测项目"/></label><label>开始日期<input id="task-date-from" type="date"/></label><label>结束日期<input id="task-date-to" type="date"/></label><label>快检结论<select id="task-conclusion"><option value="">全部</option><option>合格</option><option>不合格</option></select></label><label>关注程度<select id="task-risk"><option value="">全部</option><option>常规关注</option><option>轻微问题</option><option>重点复核</option><option>较高风险关注</option><option>无法判定</option></select></label></div></details>
+<div class="filter-row task-primary-filters"><label>关键字<input id="task-keyword" placeholder="任务编号、检查事项"/></label><label>检查主体<input id="task-subject" placeholder="主体名称"/></label><label>研判状态<select id="task-status"><option value="">全部</option><option value="pending">待研判</option><option value="waiting_materials">数据待齐</option><option value="queued">排队中</option><option value="running">研判中</option><option value="completed">已完成</option><option value="failed">研判失败</option></select></label><div class="filter-actions"><button class="primary-button" id="search-tasks"><i class="iconfont icon-sousuo"></i> 查询</button><button class="secondary-button" id="reset-tasks"><i class="iconfont icon-zhongzhi"></i> 重置</button></div></div><details class="advanced-filters" id="task-advanced"><summary>更多筛选</summary><div class="filter-row"><label>检测项目<input id="task-item" placeholder="检测项目"/></label><label>开始日期<input id="task-date-from" type="date"/></label><label>结束日期<input id="task-date-to" type="date"/></label><label>关注程度<select id="task-risk"><option value="">全部</option><option>常规关注</option><option>轻微问题</option><option>重点复核</option><option>较高风险关注</option><option>无法判定</option></select></label></div></details>
 <input type="hidden" id="task-storage" value="hnau"></article>
 <article class="panel table-panel">
 <div class="panel-header"><div><h2>任务列表</h2><p id="task-result-text">正在加载任务...</p></div></div>
-<div class="table-wrap"><table><thead><tr><th>任务编号</th><th>检查主体</th><th>检查日期</th><th>快检结论</th><th>研判状态</th><th>关注程度</th><th>操作</th></tr></thead><tbody id="tasks-body"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>任务编号</th><th>检查主体</th><th>检查日期</th><th>检测值</th><th>研判状态</th><th>关注程度</th><th>操作</th></tr></thead><tbody id="tasks-body"></tbody></table></div>
 <div class="pagination"><button id="task-prev">上一页</button><span id="task-page">第 1 页</span><button id="task-next">下一页</button><label class="page-size-label">每页<select id="task-size" aria-label="每页条数"><option value="12" selected>12 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="task-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="task-go" class="page-go">跳转</button></div>
 </article>
 </section>
@@ -138,7 +138,7 @@
 </section>
 </div>
 <div aria-live="polite" class="toast-stack" id="toast-stack"></div>
-<script defer src="./static/records-adapter.js?v=20261202-school-view"></script>
-<script defer="" src="./static/app.js?v=20261202-school-view"></script>
+<script defer src="./static/records-adapter.js?v=20261202-measurements"></script>
+<script defer="" src="./static/app.js?v=20261202-measurements"></script>
 </body>
 </html>

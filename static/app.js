@@ -225,7 +225,7 @@ async function loadTasks() {
   body.innerHTML = tableState(7, "loading", "正在加载研判任务");
   try {
     const filters = new URLSearchParams();
-    for(const [key,id] of [['subject','task-subject'],['test_item','task-item'],['date_from','task-date-from'],['date_to','task-date-to'],['conclusion','task-conclusion'],['workflow_status','task-status']]) filters.set(key,$('#'+id).value);
+    for(const [key,id] of [['subject','task-subject'],['test_item','task-item'],['date_from','task-date-from'],['date_to','task-date-to'],['workflow_status','task-status']]) filters.set(key,$('#'+id).value);
     const data = await api(`/api/v1/tasks?keyword=${keyword}&risk_level=${risk}&${filters}&offset=${state.taskOffset}&limit=${state.taskLimit}`);
     if(requestId!==state.taskRequest)return;
     state.taskTotal = data.total;
@@ -234,7 +234,7 @@ async function loadTasks() {
       <td><span class="task-id">${escapeHtml(item.task_id)}</span></td>
       <td><strong>${escapeHtml(item.target_name)}</strong><small>${escapeHtml(item.inspection_matter)}</small></td>
       <td class="task-date">${escapeHtml(item.inspection_date)}</td>
-      <td>${item.abnormal_quick_count?'<span class="tag red-tag">不合格</span>':'<span class="tag green-tag">合格</span>'}</td>
+      <td>${item.quick_tests.map(quickMeasurement).join('<br>')}</td>
       <td>${workflowPill(item.workflow_status)}</td>
       <td>${assessmentRisk(item.risk_level,item.attention_level)}</td>
       <td><div class="action-buttons"><button class="action-link" data-detail-task="${escapeHtml(item.task_id)}"><i class="iconfont icon-xiangqing"></i> 详情</button>${taskAction(item)}</div></td>
@@ -250,7 +250,6 @@ async function loadTasks() {
 
 async function loadQuickTests() {
   const keyword = encodeURIComponent($("#quick-keyword")?.value || "");
-  const result = encodeURIComponent($("#quick-result")?.value || "");
   const taskId = encodeURIComponent($("#quick-task-id")?.value || "");
   const body = $("#quick-tests-body");
   if (!body) return;
@@ -260,7 +259,7 @@ async function loadQuickTests() {
   $("#quick-prev").disabled=$("#quick-next").disabled=true;
   body.innerHTML = tableState(8, "loading", "正在加载快检记录");
   try {
-    const data = await api(`/api/v1/quick-tests?keyword=${keyword}&result_conclusion=${result}&task_id=${taskId}&offset=${state.quickOffset}&limit=${state.quickLimit}`);
+    const data = await api(`/api/v1/quick-tests?keyword=${keyword}&task_id=${taskId}&offset=${state.quickOffset}&limit=${state.quickLimit}`);
     if(requestId!==state.quickRequest)return;
     state.quickTotal = data.total;
     $("#quick-result-text").textContent = `共 ${data.total} 条`;
@@ -269,11 +268,11 @@ async function loadQuickTests() {
       <td><strong>${escapeHtml(item.target_name)}</strong><small>${escapeHtml(item.task_id)}</small></td>
       <td>${escapeHtml(item.sample_id)}<small>${fmtDate(item.test_time)}</small></td>
       <td>${escapeHtml(item.test_item)}</td>
-      <td>${quickMeasurement(item)}<small>${escapeHtml(item.reference_value)}</small></td>
-      <td><span class="tag ${item.result_conclusion === "合格" ? "green-tag" : "red-tag"}">${escapeHtml(item.result_conclusion)}</span></td>
+      <td>${quickMeasurement(item)}</td>
+      <td>${escapeHtml(item.reference_value)}</td>
       <td>${item.image_available ? "1 份" : "未提供"}</td>
       <td><button class="action-link" data-detail-quick="${escapeHtml(item.quick_test_result_id)}"><i class="iconfont icon-xiangqing"></i> 详情</button></td>
-    </tr>`).join("") || tableState(8, "empty", "未找到匹配案例", "请调整关键字、检测结论或上级任务条件后重试");
+    </tr>`).join("") || tableState(8, "empty", "未找到匹配案例", "请调整关键字或上级任务条件后重试");
     const page = Math.floor(state.quickOffset / state.quickLimit) + 1;
     const pages = Math.max(1, Math.ceil(data.total / state.quickLimit));
     $("#quick-page").textContent = `第 ${page} / ${pages} 页`;
@@ -351,7 +350,7 @@ async function showTask(taskId, focusVideo = false) {
     $("#modal-body").innerHTML = `<div class="detail-grid">
       <div><small>检查主体</small><strong>${escapeHtml(item.target_name)}</strong></div><div><small>检查事项</small><strong>${escapeHtml(item.inspection_matter)}</strong></div><div><small>关注程度</small><strong>${assessmentRisk(item.risk_level,item.attention_level)}</strong></div>
       <div><small>检查日期</small><strong>${escapeHtml(item.inspection_date)}</strong></div><div><small>检查地址</small><strong>${escapeHtml(item.inspection_address)}</strong></div><div><small>视频状态</small><strong id="task-video-health">${item.platform_status === "ready" ? "平台已接入" : "待接入平台"}</strong></div>
-    </div><div class="modal-section"><h3>任务数据</h3><div class="detail-grid task-data-grid"><div><small>快检记录</small><strong>${item.quick_test_count} 条</strong></div><div><small>异常快检</small><strong>${item.abnormal_quick_count} 条</strong></div><div><small>图片材料</small><strong>${item.archive_material_count} 份</strong></div><div><small>关联视频</small><strong>${item.linked_video_count || 0} 段</strong></div></div></div><div class="modal-section"><h3>厨房监控视频</h3>${item.source_video_available ? `<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata" aria-label="厨房监控视频"></video><svg id="tracking-overlay" aria-hidden="true"></svg></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 显示人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions" aria-label="当前片段标注"></div><p id="task-video-status" role="status">正在加载视频…</p>` : `<p class="data-note">该任务视频尚未完成平台接入。</p>`}</div>${item.source_video_available ? "" : `<div class="modal-section"><h3>片段描述</h3>${events}</div>`}<div class="download-row"><button class="secondary-button" data-workspace-task="${escapeHtml(taskId)}">任务资料</button><button class="secondary-button" data-quick-task="${escapeHtml(taskId)}"><i class="iconfont icon-fujian"></i> 查看快检记录</button>${item.materials_ready ? `<button class="primary-button" data-run-task="${escapeHtml(taskId)}"><i class="iconfont icon-shenhe"></i> 发起研判</button>` : ""}</div>`;
+    </div><div class="modal-section"><h3>任务数据</h3><div class="detail-grid task-data-grid"><div><small>快检记录</small><strong>${item.quick_test_count} 条</strong></div><div><small>图片材料</small><strong>${item.archive_material_count} 份</strong></div><div><small>关联视频</small><strong>${item.linked_video_count || 0} 段</strong></div></div></div><div class="modal-section"><h3>厨房监控视频</h3>${item.source_video_available ? `<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata" aria-label="厨房监控视频"></video><svg id="tracking-overlay" aria-hidden="true"></svg></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 显示人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions" aria-label="当前片段标注"></div><p id="task-video-status" role="status">正在加载视频…</p>` : `<p class="data-note">该任务视频尚未完成平台接入。</p>`}</div>${item.source_video_available ? "" : `<div class="modal-section"><h3>片段描述</h3>${events}</div>`}<div class="download-row"><button class="secondary-button" data-workspace-task="${escapeHtml(taskId)}">任务资料</button><button class="secondary-button" data-quick-task="${escapeHtml(taskId)}"><i class="iconfont icon-fujian"></i> 查看快检记录</button>${item.materials_ready ? `<button class="primary-button" data-run-task="${escapeHtml(taskId)}"><i class="iconfont icon-shenhe"></i> 发起研判</button>` : ""}</div>`;
     if (item.source_video_available) {
       loadTaskVideoList(taskId).catch(() => { const status = $("#task-video-status"); if(status){status.hidden=false;status.textContent="关联视频列表加载失败，请重新打开任务。";} });
       if (focusVideo) $("#task-video").scrollIntoView({block: "center"});
@@ -487,7 +486,7 @@ async function showQuickTest(resultId) {
     $("#modal-body").innerHTML = `<div class="quick-detail-layout"><div class="archive-preview"><img data-archive-url="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.quick_test_result_id)}的检测图片" loading="lazy"></div><div><div class="detail-grid quick-detail-grid">
       <div><small>快检记录编号</small><strong>${escapeHtml(item.quick_test_result_id)}</strong></div>${item.parent_task_url ? `<div><small>关联研判任务</small><strong>${escapeHtml(item.task_id)}</strong></div>` : ""}<div><small>检查主体</small><strong>${escapeHtml(item.target_name)}</strong></div>
       <div><small>样品编号</small><strong>${escapeHtml(item.sample_id)}</strong></div><div><small>检测项目</small><strong>${escapeHtml(item.test_item)}</strong></div><div><small>检测时间</small><strong>${fmtDate(item.test_time)}</strong></div>
-      <div><small>检测值</small><strong>${quickMeasurement(item)}</strong></div><div><small>参考值</small><strong>${escapeHtml(item.reference_value)}</strong></div><div><small>检测结论</small><strong class="${item.result_conclusion === "合格" ? "success-text" : "danger-text"}">${escapeHtml(item.result_conclusion)}</strong></div>
+      <div><small>检测值</small><strong>${quickMeasurement(item)}</strong></div><div><small>参考值</small><strong>${escapeHtml(item.reference_value)}</strong></div>
     </div></div></div><details class="modal-section"><summary>留档信息</summary><div class="detail-grid"><div><small>材料编号</small><strong>${escapeHtml(item.source_material_id)}</strong></div><div><small>文件名 / 大小</small><strong>${escapeHtml("图片 " + item.quick_test_result_id.replace("QTR-CSUST-", "") + ".jpg")} · ${sizeMb}</strong></div><div><small>SHA-256</small><strong class="hash-text">${escapeHtml(item.source_sha256)}</strong></div></div></details><div class="download-row">${item.linked_video ? `<button class="secondary-button" data-library-video="${escapeHtml(item.linked_video.id)}">查看对应视频</button>` : ""}${item.parent_task_url ? `<button class="secondary-button" data-detail-task="${escapeHtml(item.task_id)}"><i class="iconfont icon-shenhe"></i> 查看任务</button>` : ""}<a class="primary-button link-button" href="${escapeHtml(item.image_url)}" target="_blank"><i class="iconfont icon-fujian"></i> 打开原图</a></div>`;
     if (!item.image_available) {
       $('.archive-preview').innerHTML = '<p class="data-note">未提供留档图片，检测明细已完整接入。</p>';
@@ -819,11 +818,11 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("resize", () => { if (window.innerWidth > 1024) closeNavigation(); });
 $("#search-tasks").addEventListener("click", () => { state.taskOffset = 0; loadTasks(); });
-$("#reset-tasks").addEventListener("click", () => { $("#task-keyword").value = ""; $("#task-risk").value = ""; for(const id of ["task-subject","task-item","task-date-from","task-date-to","task-conclusion","task-status"]) $("#"+id).value=""; state.taskOffset = 0; loadTasks(); });
+$("#reset-tasks").addEventListener("click", () => { $("#task-keyword").value = ""; $("#task-risk").value = ""; for(const id of ["task-subject","task-item","task-date-from","task-date-to","task-status"]) $("#"+id).value=""; state.taskOffset = 0; loadTasks(); });
 $("#task-prev").addEventListener("click", () => { if(state.taskLoading)return; state.taskOffset = Math.max(0, state.taskOffset - state.taskLimit); loadTasks(); });
 $("#task-next").addEventListener("click", () => { if(state.taskLoading)return; state.taskOffset += state.taskLimit; loadTasks(); });
 $("#search-quick-tests").addEventListener("click", () => { state.quickOffset = 0; loadQuickTests(); });
-$("#reset-quick-tests").addEventListener("click", () => { $("#quick-keyword").value = ""; $("#quick-result").value = ""; $("#quick-task-id").value = ""; state.quickOffset = 0; loadQuickTests(); });
+$("#reset-quick-tests").addEventListener("click", () => { $("#quick-keyword").value = ""; $("#quick-task-id").value = ""; state.quickOffset = 0; loadQuickTests(); });
 $("#quick-prev").addEventListener("click", () => { if(state.quickLoading)return; state.quickOffset = Math.max(0, state.quickOffset - state.quickLimit); loadQuickTests(); });
 $("#quick-next").addEventListener("click", () => { if(state.quickLoading)return; state.quickOffset += state.quickLimit; loadQuickTests(); });
 $("#refresh-jobs").addEventListener("click", loadJobs);
@@ -949,11 +948,11 @@ function conclusionHeading(data) {
 function workspaceOverview(data, videoOnly=false){
  const common=data.groups[0].records[0]||{}, report=data.report_content;
  const material=data.groups[1].records.find(m=>String(m.mime_type||'').startsWith('image/'));
- const quick=data.quick_tests.map(q=>`<tr><td>${escapeHtml(q.test_item)}</td><td>${quickMeasurement(q)}</td><td>${escapeHtml(q.reference_value||'')}</td><td>${escapeHtml(q.result_conclusion)}</td></tr>`).join('');
+ const quick=data.quick_tests.map(q=>`<tr><td>${escapeHtml(q.test_item)}</td><td>${quickMeasurement(q)}</td><td>${escapeHtml(q.reference_value||'')}</td></tr>`).join('');
  return `<section class="task-overview-heading"><h3>${escapeHtml(common.inspection_target_name||data.task_id)}</h3><p>${escapeHtml(common.inspection_matter||'')} · ${escapeHtml(common.inspection_date||'')}</p></section>
  ${!videoOnly && report?`<section class="task-conclusion"><h3>${conclusionHeading(data)}</h3><p>${report?escapeHtml(report.model_review_conclusion||report.risk_summary):'尚无研判结果'}</p>${report?.recommended_action && report.recommended_action!=='无'?`<h3>处置建议</h3><p>${escapeHtml(report.recommended_action)}</p>`:''}</section>`:''}
  <div class="evidence-layout ${videoOnly?'video-only':''}"><section class="evidence-panel"><h3>视频证据</h3>${data.groups[2].records.length && data.workflow.materials_ready?`<div class="tracked-video"><video id="task-video" controls playsinline preload="metadata" aria-label="厨房监控视频"></video><svg id="tracking-overlay" aria-hidden="true"></svg></div><div class="tracking-toolbar"><label><input id="show-tracking" type="checkbox" checked> 人物框</label><label>人物 <select id="tracking-person"><option value="all">全部人物</option></select></label></div><div id="live-captions"></div><p id="task-video-status" role="status">正在加载视频…</p>`:(data.groups[2].records.length?'<p>视频材料尚未就绪</p>':'<p>此任务无关联视频</p>')}</section>
- <section class="evidence-panel" ${videoOnly?'hidden':''}><h3>快检结果</h3><div class="table-wrap"><table class="quick-overview"><thead><tr><th>项目</th><th>检测值</th><th>参考值</th><th>结论</th></tr></thead><tbody>${quick}</tbody></table></div>${material?`<button class="text-button" data-material-url="/api/v1/quick-tests/${encodeURIComponent(material.quick_test_result_id || data.quick_tests.find(q => q.sample_id === material.sample_id)?.quick_test_result_id || data.quick_tests[0]?.quick_test_result_id || "")}/image" data-material-mime="${escapeHtml(material.mime_type)}">打开原图</button><div id="task-image-preview" class="task-image-preview" aria-live="polite">正在加载检测图片…</div>`:''}</section></div>`;
+ <section class="evidence-panel" ${videoOnly?'hidden':''}><h3>快检结果</h3><div class="table-wrap"><table class="quick-overview"><thead><tr><th>项目</th><th>检测值</th><th>参考值</th></tr></thead><tbody>${quick}</tbody></table></div>${material?`<button class="text-button" data-material-url="/api/v1/quick-tests/${encodeURIComponent(material.quick_test_result_id || data.quick_tests.find(q => q.sample_id === material.sample_id)?.quick_test_result_id || data.quick_tests[0]?.quick_test_result_id || "")}/image" data-material-mime="${escapeHtml(material.mime_type)}">打开原图</button><div id="task-image-preview" class="task-image-preview" aria-live="polite">正在加载检测图片…</div>`:''}</section></div>`;
 }
 let workspaceRefreshBusy=false;
 async function refreshWorkspaceRecords(taskId, token=state.modalToken){

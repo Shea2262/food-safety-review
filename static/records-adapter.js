@@ -52,7 +52,7 @@
   }
   function displayTask(entry, job) {
     const complete = job?.status === 'completed';
-    return {...entry.task,workflow_status:job?.status ?? 'pending',latest_job_id:job?.job_id ?? null,
+    return {...entry.task,quick_tests:entry.quick_tests,workflow_status:job?.status ?? 'pending',latest_job_id:job?.job_id ?? null,
       risk_level:complete ? entry.task.risk_level : null,attention_level:complete ? entry.task.attention_level : null};
   }
   function jobCounts(jobs) {
