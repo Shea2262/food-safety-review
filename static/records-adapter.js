@@ -2,7 +2,7 @@
 (() => {
   const nativeFetch = window.fetch.bind(window);
   const root = new URL('../', document.currentScript.src);
-  const data = nativeFetch(new URL('records.json?v=displayunits', root)).then(async response => {
+  const data = nativeFetch(new URL('records.json?v=photos1', root)).then(async response => {
     if (!response.ok) throw new Error('研判资料不可用');
     const exported = await response.json();
     return exported.cases;
@@ -172,6 +172,7 @@
         queryMatches([r.task_id,r.sample_id,r.test_item,r.target_name].join(' '),q.get('keyword'))),q));
       const v=rows.find(r=>r.quick_test_result_id===id);
       if (v&&!operation) return json(v);
+      if (v?.image_url && operation==='image') return nativeFetch(new URL(v.image_url,root),options);
     }
     if (group==='jobs') {
       if (!id) return json(page(jobs,q).items);
