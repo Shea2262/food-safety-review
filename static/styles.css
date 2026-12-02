@@ -404,11 +404,9 @@ th { white-space: nowrap; }
 #view-tasks th:nth-child(3) { width: 112px; }
 #view-tasks th:nth-child(4) { width: 88px; min-width: 0; }
 #view-tasks th:nth-child(5) { width: 102px; }
-#view-tasks th:nth-child(6) { width: 88px; min-width: 0; }
-#view-tasks th:nth-child(7) { width: 240px; }
+#view-tasks th:nth-child(6) { width: 132px; min-width: 0; }
+#view-tasks th:nth-child(7) { width: 198px; }
 #view-tasks .action-buttons { gap: 10px; flex-wrap: wrap; }
-#view-tasks td:last-child, #view-tasks th:last-child { position: sticky; right: 0; background: #fff; }
-#view-tasks th:last-child { background: #f5f6f8; }
 /* Text pagination buttons need intrinsic width rather than the arrow-button width. */
 .pagination { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; }
 .pagination button { flex: 0 0 auto; min-width: 32px; width: auto; padding: 0 12px; white-space: nowrap; }

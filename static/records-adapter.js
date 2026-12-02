@@ -7,7 +7,7 @@
     const exported = await response.json();
     return exported.cases;
   });
-  const key = 'food-record-playback-v1';
+  const key = 'food-record-playback-v2';
   const details = new Map();
   function detail(entry) {
     if (!entry.detail) return Promise.resolve(entry);
@@ -42,12 +42,18 @@
   function displayJob(entry, states) {
     const {job, stage_events} = entry;
     const start = states[job.job_id];
-    if (!start) return job;
+    if (!start) return null;
     const phases = [...new Set(stage_events.map(event => event.stage))]
       .filter(stage => Object.hasOwn(phaseLabels,stage));
     const index = Math.floor((Date.now()-start)/4500);
-    if (index >= phases.length || index < 0) return job;
-    return {...job,status:'running',stage:phaseLabels[phases[index]],completed_at:null};
+    if (index >= phases.length) return job;
+    return {...job,status:'running',stage:phaseLabels[phases[Math.max(0,index)]],completed_at:null,
+      risk_level:null,attention_level:null,evidence_hash:null};
+  }
+  function displayTask(entry, job) {
+    const complete = job?.status === 'completed';
+    return {...entry.task,workflow_status:job?.status ?? 'pending',latest_job_id:job?.job_id ?? null,
+      risk_level:complete ? entry.task.risk_level : null,attention_level:complete ? entry.task.attention_level : null};
   }
   function jobCounts(jobs) {
     return Object.fromEntries(['queued','running','completed','failed'].map(k=>[k,jobs.filter(j=>j.status===k).length]));
@@ -78,13 +84,15 @@
     const q=url.searchParams;
     const [group,id,operation,file]=route;
     const active=playbacks();
-    const jobs=records.map(r=>displayJob(r,active));
-    const tasks=records.map((r,i)=>({...r.task,workflow_status:jobs[i].status}));
+    const taskViews=records.map(record=>({record,job:displayJob(record,active)}));
+    const jobs=taskViews.map(view=>view.job).filter(Boolean);
+    const tasks=taskViews.map(({record,job})=>displayTask(record,job));
     const entry=records.find(r=>[r.task.task_id,r.job.job_id,r.video.id].includes(id));
     const job=entry&&displayJob(entry,active);
 
     if (method==='POST') {
-      if (group==='tasks' && operation==='jobs' && entry) {
+      if (group==='tasks' && operation==='jobs' && entry?.task.task_id===id) {
+        if (job?.status==='running') return json(job,202);
         active[entry.job.job_id]=Date.now();
         sessionStorage.setItem(key,JSON.stringify(active));
         return json(displayJob(entry,active),202);
@@ -96,11 +104,15 @@
     if (group==='tasks') {
       if (!id) return json(page(tasks.filter(t=>searchTask(t,q)),q));
       if (!entry) return missing();
-      const task={...entry.task,workflow_status:job.status};
+      const task=displayTask(entry,job);
       if (!operation) return json(task);
       if (operation==='workspace') {
         const {workspace}=await detail(entry);
-        return json({...workspace,job_records:[job],workflow:{...workspace.workflow,workflow_status:job.status}});
+        const workflow={...workspace.workflow,workflow_status:task.workflow_status,latest_job_id:task.latest_job_id};
+        const job_records=job ? [job] : [];
+        if (job?.status==='completed') return json({...workspace,job_records,workflow});
+        return json({...workspace,job_records,workflow,report_job_id:null,report_content:null,reports:[],reviews:[],
+          groups:workspace.groups.map((group,index)=>index<4 ? group : {...group,records:[]})});
       }
       if (operation==='video-annotations') return json((await detail(entry)).annotations);
       if (operation==='video') return nativeFetch(new URL('media/'+entry.video.id+'.mp4',root),options);
@@ -122,17 +134,21 @@
     }
     if (group==='jobs') {
       if (!id) return json(page(jobs,q).items);
-      if (!entry) return missing();
+      if (!job || entry.job.job_id!==id) return missing();
       if (!operation) return json(job);
       if (operation==='result' && job.status==='completed') return json((await detail(entry)).result);
-      if (operation==='video-review') {
+      if (operation==='video-review' && job.status==='completed') {
         const {video_review}=await detail(entry);
         return video_review ? json(video_review) : missing();
       }
       if (operation==='materials') return json([]);
       if (operation==='reports' && file && job.status==='completed') {
         const format=file.split('.').at(-1);
-        if (['json','md'].includes(format)) return reportFile((await detail(entry)).result.reports[0],format);
+        if (['json','md'].includes(format)) {
+          const type=file.slice(0,-format.length-1);
+          const report=(await detail(entry)).result.reports.find(item=>item.report_type===type);
+          if (report) return reportFile(report,format);
+        }
       }
     }
     if (group==='report-search') {

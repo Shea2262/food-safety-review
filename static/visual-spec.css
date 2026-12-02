@@ -76,8 +76,8 @@ th,td,.action-link,.table-button{font-size:14px}th{height:50px}td{min-height:50p
 .task-conclusion{padding:12px 16px;border-left:3px solid var(--primary);background:#f5f8fc;margin:12px 0 20px}
 .task-conclusion h3{font-size:16px;line-height:24px;margin:0 0 8px}.task-conclusion p{font-size:14px;line-height:22px;margin:0}
 
-#view-tasks .table-wrap th:last-child,#view-quick-tests .table-wrap th:last-child,#view-reports .table-wrap th:last-child,#view-videos .table-wrap th:last-child{position:sticky;right:0;background:#f5f6f8;z-index:2}
-#view-tasks .table-wrap td:last-child,#view-quick-tests .table-wrap td:last-child,#view-reports .table-wrap td:last-child,#view-videos .table-wrap td:last-child{position:sticky;right:0;background:white;box-shadow:-4px 0 6px -5px rgba(30,35,42,.2);z-index:1}
+#view-quick-tests .table-wrap th:last-child,#view-reports .table-wrap th:last-child,#view-videos .table-wrap th:last-child{position:sticky;right:0;background:#f5f6f8;z-index:2}
+#view-quick-tests .table-wrap td:last-child,#view-reports .table-wrap td:last-child,#view-videos .table-wrap td:last-child{position:sticky;right:0;background:white;box-shadow:-4px 0 6px -5px rgba(30,35,42,.2);z-index:1}
 
 .dashboard-panel .panel-header{display:none}.dashboard-tabs #dashboard-view-all{margin-left:auto;font-size:14px;line-height:22px;border:0;font-weight:400;color:var(--primary)}
 
