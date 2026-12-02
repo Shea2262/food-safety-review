@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="食品安全研判任务、检测记录与风险研判报告。" name="description"/>
+<title>食品安全风险智能研判系统</title>
+<link href="./static/assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="./static/assets/iconfont.css" rel="stylesheet"/>
+<link href="./static/styles.css?v=20261009-ui19" rel="stylesheet"/>
+<link href="./static/visual-spec.css?v=20261026c-graded-attention" rel="stylesheet"/>
+<script src="./static/tracking.js?v=20261009-ui19" defer></script>
+<script src="./static/workbench.js?v=20261026c-graded-attention" defer></script>
+</head>
+<body>
+<header class="topbar">
+<button aria-controls="main-sidebar" aria-expanded="false" aria-label="打开主导航" class="mobile-nav-toggle" id="mobile-nav-toggle" type="button"><span></span><span></span><span></span></button>
+<div aria-label="食品安全风险智能研判系统标识" class="brand-mark" role="img">
+<svg aria-hidden="true" focusable="false" viewbox="0 0 64 64">
+<path class="brand-shield" d="M32 6 50 13v14c0 12.1-7.4 22.1-18 28-10.6-5.9-18-15.9-18-28V13L32 6Z"></path>
+<path class="brand-leaf" d="M23 34c.6-10 7-15.4 19-16-.6 11.5-6.3 17.2-17 17.2M23 39c4.3-8.5 9.2-13.7 16-17.2"></path>
+</svg>
+</div>
+<div class="brand-copy">
+<div class="brand-title">食品安全风险智能研判系统</div>
+</div>
+
+</header>
+<button aria-label="关闭主导航" class="nav-scrim" id="nav-scrim" tabindex="-1" type="button"></button>
+<div class="app-shell">
+<aside class="sidebar" id="main-sidebar">
+<nav aria-label="主导航">
+<button class="nav-item active" data-view="dashboard"><i class="iconfont icon-shouye"></i><span>工作台</span></button>
+<div class="nav-group" role="group" aria-label="业务处理"><div class="nav-group-title">业务处理</div>
+<button class="nav-item" data-view="tasks"><i class="iconfont icon-shenhe"></i><span>研判任务</span></button>
+<button class="nav-item" data-view="reports"><i class="iconfont icon-shujufenxi"></i><span>研判报告</span></button></div>
+<div class="nav-group" role="group" aria-label="证据资料"><div class="nav-group-title">证据资料</div>
+<button class="nav-item" data-view="quick-tests"><i class="iconfont icon-fujian"></i><span>快检记录</span></button>
+<button class="nav-item" data-view="videos"><i class="iconfont icon-fujian"></i><span>视频证据</span></button></div>
+<div class="nav-maintenance"><button class="nav-item" data-view="status"><i class="iconfont icon-xitongshezhi"></i><span>系统状态</span></button></div>
+</nav>
+</aside>
+<main class="main-content">
+<div id="task-tab-strip" hidden><button id="task-list-tab" class="work-tab task-list-tab" type="button" aria-pressed="true" title="返回研判任务列表">研判任务</button><button id="task-tabs-left" class="task-tab-arrow" aria-label="向左切换任务页签">‹</button><div class="tabbar" id="work-tabs" role="tablist" aria-label="研判任务页签"></div><button id="task-tabs-right" class="task-tab-arrow" aria-label="向右切换任务页签">›</button></div><span id="current-tab" hidden>工作台</span><div id="work-pages"></div>
+<section class="view active" id="view-dashboard">
+<div class="page-heading">
+<div><h1>工作台</h1></div>
+<button class="primary-button" data-view-target="tasks"><i class="iconfont icon-zengjia"></i> 选择任务</button>
+</div>
+<div class="system-banner loading" hidden="" id="system-banner"></div>
+<div class="dashboard-tabs" role="tablist" aria-label="任务处理">
+<button role="tab" aria-selected="true" tabindex="0" aria-controls="dashboard-panel-active" data-dashboard-tab="active">研判中</button>
+<button role="tab" aria-selected="false" tabindex="-1" aria-controls="dashboard-panel-completed" data-dashboard-tab="completed">最近完成</button>
+<button id="dashboard-view-all" class="text-button" data-dashboard-status="">查看任务列表 →</button>
+</div>
+<article class="panel table-panel dashboard-panel" id="dashboard-panel-active" role="tabpanel" data-dashboard-panel="active">
+<div class="panel-header"><h2>正在研判</h2><button class="text-button" data-dashboard-status="">查看任务列表 →</button></div>
+<div class="table-wrap"><table><thead><tr><th>检查主体</th><th>状态</th><th>操作</th></tr></thead><tbody id="dashboard-active"></tbody></table></div>
+</article>
+<article class="panel table-panel dashboard-panel" id="dashboard-panel-completed" role="tabpanel" data-dashboard-panel="completed" hidden>
+<div class="panel-header"><h2>最近完成</h2><button class="text-button" data-dashboard-reports>查看全部 →</button></div>
+<div class="table-wrap"><table><thead><tr><th>检查主体</th><th>完成时间</th><th>操作</th></tr></thead><tbody id="dashboard-completed"></tbody></table></div>
+</article>
+</section>
+<section class="view" id="view-quick-tests">
+<div class="page-heading"><div><h1>快检记录</h1></div><button class="primary-button" data-view-target="tasks"><i class="iconfont icon-shenhe"></i> 查看研判任务</button></div>
+<article class="panel filter-panel">
+<div class="filter-row"><label>关键字<input id="quick-keyword" placeholder="案例编号、样品、检测项目、企业"/></label><label>检测结论<select id="quick-result"><option value="">全部</option><option value="合格">合格</option><option value="不合格">不合格</option></select></label><label>上级任务<input id="quick-task-id" placeholder="例如 TASK-QT-000001"/></label><button class="primary-button" id="search-quick-tests"><i class="iconfont icon-sousuo"></i> 查询</button><button class="secondary-button" id="reset-quick-tests"><i class="iconfont icon-zhongzhi"></i> 重置</button></div>
+</article>
+<article class="panel table-panel">
+<div class="panel-header"><div><h2>检测记录</h2><p id="quick-result-text">正在加载案例...</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>案例编号</th><th>检查主体 / 任务</th><th>样品 / 时间</th><th>检测项目</th><th>检测值 / 参考值</th><th>结论</th><th>图片留档</th><th>操作</th></tr></thead><tbody id="quick-tests-body"></tbody></table></div>
+<div class="pagination"><button id="quick-prev">上一页</button><span id="quick-page">第 1 页</span><button id="quick-next">下一页</button><label class="page-size-label">每页<select id="quick-size" aria-label="每页条数"><option value="12">12 条</option><option value="20" selected>20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="quick-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="quick-go" class="page-go">跳转</button></div>
+</article>
+</section>
+<section class="view" id="view-videos"><div class="page-heading"><h1>视频证据</h1></div><article class="panel"><div class="panel-header"><h2 id="video-count">证据列表</h2><div><input id="video-keyword" placeholder="搜索视频"><button class="secondary-button" id="video-search">查询</button></div></div><div class="table-wrap"><table><thead><tr><th>视频文件</th><th>关联任务</th><th>操作</th></tr></thead><tbody id="videos-body"></tbody></table></div><div class="pagination"><button id="video-prev" class="secondary-button">上一页</button><span id="video-page"></span><button id="video-next" class="secondary-button">下一页</button><label class="page-size-label">每页<select id="video-size" aria-label="每页条数"><option value="12">12 条</option><option value="20" selected>20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="video-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="video-go" class="page-go">跳转</button></div></article></section>
+<section class="view" id="view-tasks">
+<div class="page-heading"><div><h1>研判任务</h1></div><button class="secondary-button" data-view-target="quick-tests"><i class="iconfont icon-fujian"></i> 查看快检记录</button></div>
+<article class="panel filter-panel">
+<div class="filter-row task-primary-filters"><label>关键字<input id="task-keyword" placeholder="任务编号、检查事项"/></label><label>检查主体<input id="task-subject" placeholder="主体名称"/></label><label>研判状态<select id="task-status"><option value="">全部</option><option value="pending">待研判</option><option value="waiting_materials">数据待齐</option><option value="queued">排队中</option><option value="running">研判中</option><option value="completed">已完成</option><option value="failed">研判失败</option></select></label><div class="filter-actions"><button class="primary-button" id="search-tasks"><i class="iconfont icon-sousuo"></i> 查询</button><button class="secondary-button" id="reset-tasks"><i class="iconfont icon-zhongzhi"></i> 重置</button></div></div><details class="advanced-filters" id="task-advanced"><summary>更多筛选</summary><div class="filter-row"><label>检测项目<input id="task-item" placeholder="检测项目"/></label><label>开始日期<input id="task-date-from" type="date"/></label><label>结束日期<input id="task-date-to" type="date"/></label><label>快检结论<select id="task-conclusion"><option value="">全部</option><option>合格</option><option>不合格</option></select></label><label>关注程度<select id="task-risk"><option value="">全部</option><option>常规关注</option><option>轻微问题</option><option>重点复核</option><option>较高风险关注</option><option>无法判定</option></select></label></div></details>
+<input type="hidden" id="task-storage" value="hnau"></article>
+<article class="panel table-panel">
+<div class="panel-header"><div><h2>任务列表</h2><p id="task-result-text">正在加载任务...</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>任务编号</th><th>检查主体</th><th>检查日期</th><th>快检结论</th><th>研判状态</th><th>关注程度</th><th>操作</th></tr></thead><tbody id="tasks-body"></tbody></table></div>
+<div class="pagination"><button id="task-prev">上一页</button><span id="task-page">第 1 页</span><button id="task-next">下一页</button><label class="page-size-label">每页<select id="task-size" aria-label="每页条数"><option value="12" selected>12 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="task-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="task-go" class="page-go">跳转</button></div>
+</article>
+</section>
+<section class="view" id="view-reports">
+<div class="page-heading"><div><h1>研判报告</h1></div><button class="primary-button" data-view-target="tasks">发起研判</button></div>
+<article class="panel filter-panel"><div class="filter-row">
+<label>检查主体<input id="report-subject" placeholder="主体名称"/></label>
+<label>提交开始日期<input id="report-from" type="date"/></label><label>提交结束日期<input id="report-to" type="date"/></label>
+<label>关注程度<select id="report-risk"><option value="">全部</option><option>常规关注</option><option>轻微问题</option><option>重点复核</option><option>较高风险关注</option></select></label>
+<label>研判状态<select id="report-status"><option value="">全部</option><option value="completed">已完成</option><option value="running">研判中</option><option value="queued">排队中</option><option value="failed">失败</option></select></label>
+<div class="filter-actions"><button class="primary-button" id="report-search">查询</button><button class="secondary-button" id="report-reset">重置</button></div>
+</div></article>
+<article class="panel table-panel">
+<div class="panel-header"><div><h2>报告列表</h2><p id="report-total"></p></div><button class="secondary-button" id="refresh-jobs"><i class="iconfont icon-zhongzhi"></i> 刷新</button></div>
+<div class="table-wrap"><table><thead><tr><th>检查主体 / 任务</th><th>关注程度</th><th>状态</th><th>存证摘要</th><th>提交 / 完成时间</th><th>操作</th></tr></thead><tbody id="jobs-body"></tbody></table></div><div class="pagination"><button id="report-prev">上一页</button><span id="report-page"></span><button id="report-next">下一页</button><label class="page-size-label">每页<select id="report-size" aria-label="每页条数"><option value="12" selected>12 条</option><option value="20">20 条</option><option value="50">50 条</option></select></label><label class="page-jump-label">前往<input id="report-jump" type="number" min="1" aria-label="跳转页码">页</label><button id="report-go" class="page-go">跳转</button></div>
+</article>
+</section>
+<section class="view" id="view-status">
+<div class="page-heading"><div><h1>系统状态</h1></div><button class="primary-button" id="check-services">检查服务</button></div>
+<div class="status-grid">
+<article class="status-card"><div class="status-card-icon"><i class="iconfont icon-shenhe-f"></i></div><div><h2>研判服务</h2><span class="tag gray-tag" id="status-model-tag">检测中</span></div></article>
+<article class="status-card"><div class="status-card-icon"><i class="iconfont icon-hulianwang-f"></i></div><div><h2>存证服务</h2><span class="tag gray-tag" id="status-chain-tag">检测中</span></div></article>
+<article class="status-card"><div class="status-card-icon"><i class="iconfont icon-daibanli-f"></i></div><div><h2>任务队列</h2><p id="status-job-desc">等待检测</p></div></article>
+</div>
+<details class="panel service-diagnostics" id="service-diagnostics"><summary>检查详情</summary><div id="service-diagnostic-body">正在检查</div></details>
+<article class="panel status-tasks-panel">
+<div class="status-task-header"><h2>任务明细</h2><button class="text-button" id="refresh-status-tasks">刷新</button></div>
+<div class="status-task-tabs" role="tablist" aria-label="任务运行状态"><button role="tab" data-status-task-filter="running" aria-selected="true">运行中</button><button role="tab" data-status-task-filter="queued" aria-selected="false">排队中</button><button role="tab" data-status-task-filter="failed" aria-selected="false">失败</button></div>
+<div class="table-wrap"><table><thead><tr><th>检查主体 / 任务</th><th>当前阶段</th><th>提交时间</th><th>操作</th></tr></thead><tbody id="status-tasks-body"></tbody></table></div>
+<div class="pagination"><button id="status-task-prev">上一页</button><span id="status-task-page">第 1 页</span><button id="status-task-next">下一页</button></div>
+</article>
+</section>
+</main>
+</div>
+<div class="modal-backdrop" hidden="" id="modal-backdrop">
+<section aria-labelledby="modal-title" aria-modal="true" class="modal" role="dialog">
+<header><div><span class="modal-eyebrow" id="modal-eyebrow">任务详情</span><h2 id="modal-title">加载中</h2></div><button aria-label="关闭" class="modal-close" id="modal-close">×</button></header>
+<div class="modal-body" id="modal-body"></div>
+</section>
+</div>
+<div class="confirm-backdrop" hidden="" id="confirm-backdrop">
+<section aria-describedby="confirm-message" aria-labelledby="confirm-title" aria-modal="true" class="confirm-dialog" role="alertdialog">
+<div aria-hidden="true" class="confirm-icon"><i class="iconfont icon-jingshi-f"></i></div>
+<div class="confirm-copy">
+<h2 id="confirm-title">确认提交</h2>
+<p id="confirm-message">提交后将开始研判并归档材料。</p>
+<div class="confirm-scope" id="confirm-scope"></div>
+</div>
+<div class="confirm-actions">
+<button class="secondary-button" id="confirm-cancel" type="button">取消</button>
+<button class="primary-button" id="confirm-submit" type="button"><i class="iconfont icon-shenhe"></i><span>确认执行</span></button>
+</div>
+</section>
+</div>
+<div aria-live="polite" class="toast-stack" id="toast-stack"></div>
+<script defer src="./static/records-adapter.js"></script>
+<script defer="" src="./static/app.js?v=5e0a96a7eb96"></script>
+</body>
+</html>
