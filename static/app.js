@@ -937,7 +937,7 @@ function workspaceRecordName(index,row,i,data){
 }
 function quickMeasurement(item) {
  const value=escapeHtml(item.measured_value ?? '—');
- const unit=String(item.unit || '').trim();
+ const unit=String(item.display_unit || item.unit || '').trim();
  if(!unit || ['未明确单位','未知','未提供','定性'].includes(unit)) return value;
  return `${value} ${escapeHtml(unit)}`;
 }

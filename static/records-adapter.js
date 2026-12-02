@@ -2,7 +2,7 @@
 (() => {
   const nativeFetch = window.fetch.bind(window);
   const root = new URL('../', document.currentScript.src);
-  const data = nativeFetch(new URL('records.json?v=quality2', root)).then(async response => {
+  const data = nativeFetch(new URL('records.json?v=displayunits', root)).then(async response => {
     if (!response.ok) throw new Error('研判资料不可用');
     const exported = await response.json();
     return exported.cases;
