@@ -168,9 +168,9 @@ async function loadHealth(force = false) {
     banner.hidden = ready;
     banner.className = `system-banner ${ready ? "ready" : "degraded"}`;
     banner.innerHTML = `<span class="banner-icon">!</span><strong>部分服务不可用</strong><button class="text-button" data-view-target="status">查看状态 →</button>`;
-    for (const id of ["#status-model-tag", "#status-chain-tag"]) {
-      $(id).className = "tag gray-tag";
-      $(id).textContent = "—";
+    for (const [id,available] of [["#status-model-tag",data.record_count>0],["#status-chain-tag",data.receipts_ready]]) {
+      $(id).className = available ? "tag green-tag" : "tag red-tag";
+      $(id).textContent = available ? "在线" : "不可用";
     }
     $("#status-job-desc").textContent = `排队 ${data.jobs.queued} · 运行 ${data.jobs.running} · 完成 ${data.jobs.completed} · 失败 ${data.jobs.failed}`;
     renderServiceDiagnostics(data);
@@ -1135,7 +1135,7 @@ for(const prefix of ['task','quick','report','video']){
 }
 
 function renderServiceDiagnostics(data){
- const rows=[['检查时间',fmtDate(data.timestamp)],['研判服务','—'],['响应时间','—'],['存证服务','—']];
+ const rows=[['检查时间',fmtDate(data.timestamp)],['研判服务',data.record_count?'在线':'不可用'],['响应时间','—'],['存证服务',data.receipts_ready?'在线':'不可用']];
  $('#service-diagnostic-body').innerHTML=`<table class="field-table"><tbody>${rows.map(([label,value])=>`<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join('')}</tbody></table>`;
 }
 async function loadStatusTasks(silent=false){
