@@ -18,6 +18,7 @@
         const bytes=await response.arrayBuffer();
         const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
           byte=>byte.toString(16).padStart(2,'0')).join('');
+        if (digest!==entry.case_sha256) throw new Error("归档文件摘要校验失败");
         const bundle=JSON.parse(new TextDecoder().decode(bytes));
         const task=entry.task.task_id;
         const material='DEMO-MAT-'+task;
@@ -87,7 +88,7 @@
     const phases = visiblePhases(stage_events);
     const index = Math.floor((Date.now()-start)/phaseMs);
     const submitted_at=new Date(start).toISOString();
-    if (index >= phases.length) return {...job,submitted_at,completed_at:new Date(start+phases.length*phaseMs).toISOString()};
+    if (index >= phases.length) return {...job,submitted_at,evidence_hash:entry.case_sha256,completed_at:new Date(start+phases.length*phaseMs).toISOString()};
     return {...job,submitted_at,status:'running',stage:phaseLabels[phases[Math.max(0,index)]],completed_at:null,
       risk_level:null,attention_level:null,evidence_hash:null};
   }
@@ -134,7 +135,9 @@
     if (method==='POST') {
       if (group==='tasks' && operation==='jobs' && entry?.task.task_id===id) {
         if (job?.status==='running') return json(job,202);
-        active[entry.job.job_id]=Date.now();
+        const started=Date.now();
+        await detail(entry);
+        active[entry.job.job_id]=started;
         sessionStorage.setItem(key,JSON.stringify(active));
         scheduleCompletion();
         return json(displayJob(entry,active),202);

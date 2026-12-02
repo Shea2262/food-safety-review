@@ -321,11 +321,11 @@ function renderJobRows(body, jobs, compact = false) {
   if (!body) return;
   if (!jobs.length) { body.innerHTML = tableState(6, "empty", "暂无研判记录", "发起研判后，任务进度与研判报告将在这里展示"); return; }
   body.innerHTML = jobs.map((job) => compact ? `<tr>
-    <td><span class="task-id job-id" title="${escapeHtml(job.job_id)}">${escapeHtml(job.job_id)}</span></td><td>${escapeHtml(job.task_id)}</td><td>${statusPill(job.status)}</td><td><span class="evidence-hash" title="${escapeHtml(job.evidence_hash || '暂无链上存证回执')}">${job.evidence_hash ? escapeHtml(job.evidence_hash.slice(0, 12)) + '…' : '未上链'}</span></td><td>${fmtDate(job.submitted_at)}</td><td><button class="action-link" data-job="${escapeHtml(job.job_id)}">查看</button></td>
+    <td><span class="task-id job-id" title="${escapeHtml(job.job_id)}">${escapeHtml(job.job_id)}</span></td><td>${escapeHtml(job.task_id)}</td><td>${statusPill(job.status)}</td><td><span class="evidence-hash" title="${escapeHtml(job.evidence_hash || '')}">${job.evidence_hash ? escapeHtml(job.evidence_hash.slice(0, 12)) + '…' : '—'}</span></td><td>${fmtDate(job.submitted_at)}</td><td><button class="action-link" data-job="${escapeHtml(job.job_id)}">查看</button></td>
   </tr>` : `<tr>
     <td>${escapeHtml(job.subject||"未提供主体")}<small>${escapeHtml(job.task_id)}</small></td>
     <td>${escapeHtml(job.attention_level||job.risk_level||"—")}</td><td>${statusPill(job.status)}</td>
-    <td><span class="evidence-hash" title="${escapeHtml(job.evidence_hash || '暂无链上存证回执')}">${job.evidence_hash ? escapeHtml(job.evidence_hash.slice(0, 12)) + '…' : '未上链'}</span></td>
+    <td><span class="evidence-hash" title="${escapeHtml(job.evidence_hash || '')}">${job.evidence_hash ? escapeHtml(job.evidence_hash.slice(0, 12)) + '…' : '—'}</span></td>
     <td>${fmtDate(job.submitted_at)}<small>${job.completed_at ? `结束 ${fmtDate(job.completed_at)}` : ""}</small></td>
     <td><button class="action-link" data-job="${escapeHtml(job.job_id)}">${job.status === "completed" ? "查看报告" : job.status === "failed" ? "查看原因" : "查看进度"}</button></td>
   </tr>`).join("");
@@ -581,7 +581,7 @@ async function showJob(jobId, refresh = false) {
       return;
     }
     if (job.status === "failed") state.activeJobId = null;
-    $("#modal-body").innerHTML = `<div class="detail-grid"><div><small>业务任务</small><strong>${escapeHtml(job.task_id)}</strong></div><div><small>当前状态</small><strong>${statusPill(job.status)}</strong></div><div><small>存证摘要</small><strong class="hash-text">${escapeHtml(job.evidence_hash || "暂无链上存证回执")}</strong></div><div><small>当前阶段</small><strong>${escapeHtml(job.stage)}</strong></div><div><small>提交时间</small><strong>${fmtDate(job.submitted_at)}</strong></div><div><small>结束时间</small><strong>${fmtDate(job.completed_at)}</strong></div></div>${job.error_message ? `<div class="boundary-alert"><i class="iconfont icon-cuowu-f"></i><div><strong>任务失败</strong><p>${escapeHtml(job.error_message)}</p><button class="secondary-button" data-retry-job="${escapeHtml(job.job_id)}">重试</button></div></div>` : ``}`;
+    $("#modal-body").innerHTML = `<div class="detail-grid"><div><small>业务任务</small><strong>${escapeHtml(job.task_id)}</strong></div><div><small>当前状态</small><strong>${statusPill(job.status)}</strong></div><div><small>存证摘要</small><strong class="hash-text">${escapeHtml(job.evidence_hash || "—")}</strong></div><div><small>当前阶段</small><strong>${escapeHtml(job.stage)}</strong></div><div><small>提交时间</small><strong>${fmtDate(job.submitted_at)}</strong></div><div><small>结束时间</small><strong>${fmtDate(job.completed_at)}</strong></div></div>${job.error_message ? `<div class="boundary-alert"><i class="iconfont icon-cuowu-f"></i><div><strong>任务失败</strong><p>${escapeHtml(job.error_message)}</p><button class="secondary-button" data-retry-job="${escapeHtml(job.job_id)}">重试</button></div></div>` : ``}`;
   } catch (error) { $("#modal-body").innerHTML = stateView("error", "研判作业加载失败", error.message); }
 }
 
