@@ -168,10 +168,10 @@ async function loadHealth(force = false) {
     banner.hidden = ready;
     banner.className = `system-banner ${ready ? "ready" : "degraded"}`;
     banner.innerHTML = `<span class="banner-icon">!</span><strong>部分服务不可用</strong><button class="text-button" data-view-target="status">查看状态 →</button>`;
-    $("#status-model-tag").className = "tag "+(data.record_count?"green-tag":"red-tag");
-    $("#status-model-tag").textContent = `已载入 ${data.record_count} 条`;
-    $("#status-chain-tag").className = "tag "+(data.receipts_ready?"green-tag":"red-tag");
-    $("#status-chain-tag").textContent = data.receipts_ready?"校验清单已就绪":"校验清单缺失";
+    for (const id of ["#status-model-tag", "#status-chain-tag"]) {
+      $(id).className = "tag gray-tag";
+      $(id).textContent = "—";
+    }
     $("#status-job-desc").textContent = `排队 ${data.jobs.queued} · 运行 ${data.jobs.running} · 完成 ${data.jobs.completed} · 失败 ${data.jobs.failed}`;
     renderServiceDiagnostics(data);
     return true;
@@ -1135,7 +1135,7 @@ for(const prefix of ['task','quick','report','video']){
 }
 
 function renderServiceDiagnostics(data){
- $('#service-diagnostic-body').textContent=`检查时间 ${fmtDate(data.timestamp)}，共载入 ${data.record_count} 条研判记录。归档文件在打开任务时校验。`;
+ $('#service-diagnostic-body').textContent=`检查时间 ${fmtDate(data.timestamp)}`;
 }
 async function loadStatusTasks(silent=false){
  if(!$('#status-tasks-body'))return;
